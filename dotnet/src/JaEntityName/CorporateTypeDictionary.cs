@@ -57,6 +57,20 @@ internal sealed class CorporateTypeDictionary {
 
                 Add(notation, name);
             }
+
+            // 全銀形式の略語 a から、先頭用 a)、末尾用 (a、途中用 (a) の3つを作る
+            if (type.TryGetProperty("zengin", out var zengin)) {
+                foreach (var abbreviation in zengin.EnumerateArray()) {
+                    var a = abbreviation.GetString();
+                    if (string.IsNullOrEmpty(a)) {
+                        throw new InvalidOperationException($"corporate-types.json: '{name}' の zengin に空の値があります。");
+                    }
+
+                    Add(a + ")", name);
+                    Add("(" + a, name);
+                    Add("(" + a + ")", name);
+                }
+            }
         }
 
         return new CorporateTypeDictionary(entries.ToArray());
