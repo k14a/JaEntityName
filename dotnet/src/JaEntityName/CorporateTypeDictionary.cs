@@ -27,12 +27,20 @@ internal sealed class CorporateTypeDictionary {
     // 表記 → 正規形。表記の長い順（同じ長さなら序数順）に並べる
     private readonly (string Notation, string Name)[] _entries;
 
+    // _entries を、ASCII だけでできた表記（英字表記）とそれ以外に分けたもの。並びは _entries と同じ
+    private readonly (string Notation, string Name)[] _asciiEntries;
+    private readonly (string Notation, string Name)[] _nonAsciiEntries;
+
     private CorporateTypeDictionary((string Notation, string Name)[] entries) {
         this._entries = entries
             .OrderByDescending(e => e.Notation.Length)
             .ThenBy(e => ToAsciiLower(e.Notation), StringComparer.Ordinal)
             .ToArray();
+        this._asciiEntries = this._entries.Where(e => IsAscii(e.Notation)).ToArray();
+        this._nonAsciiEntries = this._entries.Where(e => !IsAscii(e.Notation)).ToArray();
     }
+
+    private static bool IsAscii(string s) => s.All(c => c <= '\u007F');
 
     /// <summary>辞書にあるすべての表記（正規形と別表記）と、その正規形。</summary>
     public IReadOnlyList<(string Notation, string Name)> Entries => this._entries;
@@ -92,9 +100,17 @@ internal sealed class CorporateTypeDictionary {
     public CorporateTypeMatch Extract(string text) {
         ArgumentNullException.ThrowIfNull(text);
 
+        // 英字だけの表記（K.K.・LLC・Inc. など）は、それ以外の表記が先頭にも末尾にもないときだけ使う。
+        // Ｙ．Ｋ．Ｄｅｓｉｇｎ株式会社 の Y.K. のように、名前の一部の英字が先に一致するのを防ぐ。
+        return Find(text, this._nonAsciiEntries)
+            ?? Find(text, this._asciiEntries)
+            ?? None(text);
+    }
+
+    private static CorporateTypeMatch? Find(string text, (string Notation, string Name)[] entries) {
         // 表記はどれも完全なコードポイント列なので、前方・後方一致で
         // サロゲートペアの途中で切れることはない。
-        foreach (var (notation, name) in this._entries) {
+        foreach (var (notation, name) in entries) {
             if (notation.Length <= text.Length && AsciiCaseInsensitiveEquals(text, 0, notation)) {
                 return text.Length == notation.Length
                     ? None(text)
@@ -102,14 +118,14 @@ internal sealed class CorporateTypeDictionary {
             }
         }
 
-        foreach (var (notation, name) in this._entries) {
+        foreach (var (notation, name) in entries) {
             if (notation.Length <= text.Length && AsciiCaseInsensitiveEquals(text, text.Length - notation.Length, notation)) {
                 // 先頭で見つからなかったので、ここで残りが空になることはない
                 return new CorporateTypeMatch(name, CorporateTypePosition.Suffix, text[..^notation.Length]);
             }
         }
 
-        return None(text);
+        return null;
     }
 
     // 比較はコードポイント単位の完全一致。ただし ASCII の英字だけは大文字・小文字を区別しない。
