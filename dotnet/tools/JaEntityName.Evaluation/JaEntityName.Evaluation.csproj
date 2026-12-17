@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    国税庁 法人番号公表サイトの全件データ（Unicode 版 CSV）に正規化をかけて評価するツール。
+    データファイルはリポジトリに入れない。使い方は docs/evaluation/README.md を参照。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>JaEntityName.Evaluation</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- カナ統一の規則のグループ分けを読むため、ライブラリと同じ JSON を埋め込む -->
+    <EmbeddedResource Include="$(RepoRoot)/data/kana-rules.json" LogicalName="kana-rules.json" Link="Data/kana-rules.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/JaEntityName/JaEntityName.csproj" />
+  </ItemGroup>
+
+</Project>
