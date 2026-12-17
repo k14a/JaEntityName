@@ -21,4 +21,13 @@ public sealed record EntityNameOptions {
     /// <see cref="EntityName.Key"/> にだけ適用し、<see cref="EntityName.CoreName"/> は変えない。
     /// </remarks>
     public bool RemoveProlongedSoundMarks { get; init; } = true;
+
+    /// <summary>
+    /// 比較キーから記号（&amp; ' , ‐ . ・ ( ) など）を除くか（例：A・B と A&amp;B と AB を同じキーにする）。既定は <see langword="true"/>。
+    /// </summary>
+    /// <remarks>
+    /// 記号の異体（ハイフン・中黒・括弧など）を揃える処理はこのオプションにかかわらず行い、<see cref="EntityName.CoreName"/> にも効く。
+    /// このオプションは <see cref="EntityName.Key"/> から記号を消すかだけを決める。対象は data/symbol-rules.json の remove。
+    /// </remarks>
+    public bool RemoveSymbols { get; init; } = true;
 }

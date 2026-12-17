@@ -190,6 +190,7 @@
     {
       "id": "kana-020",
       "input": "エイチ・ツー・オー",
+      "options": {"removeSymbols": false},
       "expected": {
         "key": "エイチ・ツ・オ"
       },
@@ -199,17 +200,19 @@
     {
       "id": "kana-021",
       "input": "A-1",
+      "options": {"removeSymbols": false},
       "expected": {
-        "key": "A-1"
+        "key": "A‐1"
       },
       "tags": ["kana"],
-      "note": "英数字の間のハイフンは残す"
+      "note": "英数字の間のハイフンは長音として消さない（記号の統一で ‐ になる）"
     },
     {
       "id": "kana-022",
       "input": "ドコモ・-X",
+      "options": {"removeSymbols": false},
       "expected": {
-        "key": "ドコモ・-X"
+        "key": "ドコモ・‐X"
       },
       "tags": ["kana"],
       "note": "中黒の後のハイフンは残す"
@@ -418,9 +421,9 @@
     {
       "id": "kana-043",
       "input": "サ--ビス",
-      "options": {"removeProlongedSoundMarks": false},
+      "options": {"removeProlongedSoundMarks": false, "removeSymbols": false},
       "expected": {
-        "key": "サ--ビス"
+        "key": "サ‐‐ビス"
       },
       "tags": ["kana", "prolonged-sound-mark-option"],
       "note": "長音の代わりの記号も残す"
@@ -1429,6 +1432,205 @@
       },
       "tags": ["corporate-type"],
       "note": "健康保険組合は取り出さない（本体が会社名と同じになるため）"
+    },
+    {
+      "id": "sym-001",
+      "input": "株式会社エー・ビー・シー",
+      "expected": {
+        "key": "エビシ",
+        "coreName": "エー・ビー・シー"
+      },
+      "tags": ["symbol"],
+      "note": "Key では中黒を消し、CoreName には残す"
+    },
+    {
+      "id": "sym-002",
+      "input": "株式会社A&B",
+      "expected": {
+        "key": "AB",
+        "coreName": "A&B"
+      },
+      "tags": ["symbol"],
+      "note": "＆ も Key では消す"
+    },
+    {
+      "id": "sym-003",
+      "input": "株式会社Ａ＆Ｂ",
+      "expected": {
+        "key": "AB",
+        "coreName": "A&B"
+      },
+      "tags": ["symbol"],
+      "note": "全角の＆は NFKC で &"
+    },
+    {
+      "id": "sym-004",
+      "input": "Ｂ－ｐｌａｃｅ株式会社",
+      "expected": {
+        "key": "Bplace",
+        "coreName": "B‐place"
+      },
+      "tags": ["symbol"],
+      "note": "全角のハイフンマイナスは ‐ に揃える"
+    },
+    {
+      "id": "sym-005",
+      "input": "株式会社Ｂ‐ｐｌａｃｅ",
+      "expected": {
+        "key": "Bplace",
+        "coreName": "B‐place"
+      },
+      "tags": ["symbol"],
+      "note": "ハイフン（U+2010）はそのまま"
+    },
+    {
+      "id": "sym-006",
+      "input": "インド―リトレーディング合同会社",
+      "expected": {
+        "coreName": "インド‐リトレーディング",
+        "key": "インドリトレデイング"
+      },
+      "tags": ["symbol"],
+      "note": "水平線（U+2015）も ‐ に揃える。かなの後なので Key では長音として消える"
+    },
+    {
+      "id": "sym-007",
+      "input": "株式会社Ｔ’ｓライフ",
+      "expected": {
+        "key": "Tsライフ",
+        "coreName": "T'sライフ"
+      },
+      "tags": ["symbol"],
+      "note": "右シングル引用符はアポストロフィに揃える"
+    },
+    {
+      "id": "sym-008",
+      "input": "合同会社Ｍ＇ｓコーポレーション",
+      "expected": {
+        "key": "Msコポレシヨン",
+        "coreName": "M'sコーポレーション"
+      },
+      "tags": ["symbol"],
+      "note": "全角のアポストロフィ"
+    },
+    {
+      "id": "sym-009",
+      "input": "株式会社Ｙ．Ｌａｂ",
+      "expected": {
+        "key": "YLab",
+        "coreName": "Y.Lab"
+      },
+      "tags": ["symbol"],
+      "note": "ピリオドも Key では消す"
+    },
+    {
+      "id": "sym-010",
+      "input": "有限会社エイ。エム。テイー",
+      "expected": {
+        "coreName": "エイ.エム.テイー",
+        "key": "エイエムテイ"
+      },
+      "tags": ["symbol"],
+      "note": "句点はピリオドに揃える"
+    },
+    {
+      "id": "sym-011",
+      "input": "有限会社チエツカーモーターズ、ガレージ宮の森",
+      "expected": {
+        "coreName": "チエツカーモーターズ,ガレージ宮の森"
+      },
+      "tags": ["symbol"],
+      "note": "読点はカンマに揃える"
+    },
+    {
+      "id": "sym-012",
+      "input": "単立ニューライフフェロシップ「北斗チャペルキリスト教会」",
+      "expected": {
+        "coreName": "単立ニューライフフェロシップ(北斗チャペルキリスト教会)",
+        "key": "単立ニユライフフエロシツプ北斗チヤペルキリスト教会"
+      },
+      "tags": ["symbol"],
+      "note": "かぎ括弧は丸括弧に揃え、Key では消す"
+    },
+    {
+      "id": "sym-013",
+      "input": "【株】山田商店",
+      "expected": {
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "coreName": "山田商店"
+      },
+      "tags": ["symbol"],
+      "note": "括弧を揃えてから法人格を探すので【株】も取り出せる"
+    },
+    {
+      "id": "sym-014",
+      "input": "山田商店〔株〕",
+      "expected": {
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "coreName": "山田商店"
+      },
+      "tags": ["symbol"],
+      "note": "亀甲括弧の（株）"
+    },
+    {
+      "id": "sym-015",
+      "input": "四国「自然·水素エネルギー」普及啓発実行委員会",
+      "expected": {
+        "coreName": "四国(自然・水素エネルギー)普及啓発実行委員会"
+      },
+      "tags": ["symbol"],
+      "note": "ラテン文字の中点（U+00B7）は中黒に揃える"
+    },
+    {
+      "id": "sym-016",
+      "input": "株式会社エー・ビー・シー",
+      "options": {"removeSymbols": false},
+      "expected": {
+        "key": "エ・ビ・シ",
+        "coreName": "エー・ビー・シー"
+      },
+      "tags": ["symbol"],
+      "note": "記号を消さないオプション"
+    },
+    {
+      "id": "sym-017",
+      "input": "株式会社Ａ＆Ｂ",
+      "options": {"removeSymbols": false},
+      "expected": {
+        "key": "A&B"
+      },
+      "tags": ["symbol"],
+      "note": "記号を消さないオプション（揃えるだけ）"
+    },
+    {
+      "id": "sym-018",
+      "input": "特定非営利活動法人ホスピタルコンサート二○○一",
+      "expected": {
+        "key": "ホスピタルコンサト二○○一"
+      },
+      "tags": ["symbol"],
+      "note": "○ は数字の代わりに使われるので消さない"
+    },
+    {
+      "id": "sym-019",
+      "input": "札幌市駅前通り南１～４条地区",
+      "expected": {
+        "key": "札幌市駅前通り南14条地区",
+        "coreName": "札幌市駅前通り南1~4条地区"
+      },
+      "tags": ["symbol"],
+      "note": "全角のチルダは NFKC で ~、Key では消す"
+    },
+    {
+      "id": "sym-020",
+      "input": "ドコモ・-X",
+      "expected": {
+        "key": "ドコモX"
+      },
+      "tags": ["symbol"],
+      "note": "既定では中黒もハイフンも消す"
     }
   ]
 }

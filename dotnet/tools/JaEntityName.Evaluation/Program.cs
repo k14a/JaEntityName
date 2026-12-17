@@ -187,7 +187,7 @@ Table(
 
 report.AppendLine("Key が同じになったまとまりを、同じになった理由で分ける（上の理由を優先）。").AppendLine();
 string CauseLabel(CollisionCause c) => c switch {
-    CollisionCause.KanaFolding => "カナの統一で同じになった（CoreName が違う）",
+    CollisionCause.KanaFolding => "カナの統一・記号の除去で同じになった（CoreName が違う）",
     CollisionCause.CorporateTypeDiffers => "法人格だけ違う（株式会社山田 と 有限会社山田）",
     CollisionCause.NotationOrPosition => "法人格の表記・位置だけ違う（株式会社山田 と 山田株式会社）",
     _ => "元から同じ名前",
@@ -201,7 +201,7 @@ var classifier = new KanaRuleClassifier();
 var kanaGroups = byKey.Where(g => g.Cause == CollisionCause.KanaFolding)
     .Select(g => (Rule: classifier.Classify(g.Members.Select(m => m.Result.CoreName)), Group: g))
     .ToList();
-report.AppendLine("「カナの統一で同じになった」まとまりを、どの規則（`data/kana-rules.json` の group）だけで同じになるかで分ける。`multiple` は 1 つの規則では同じにならないもの。").AppendLine();
+report.AppendLine("「カナの統一・記号の除去で同じになった」まとまりを、どの規則（`data/kana-rules.json` の group、記号の除去は `symbol`）だけで同じになるかで分ける。`multiple` は 1 つの規則では同じにならないもの。").AppendLine();
 Table(
     ["規則", "まとまりの数", "含まれる法人の数", "例"],
     kanaGroups.GroupBy(x => x.Rule).OrderByDescending(g => g.Count()).Select(g => new[] {

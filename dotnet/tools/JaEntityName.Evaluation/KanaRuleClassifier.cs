@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace JaEntityName.Evaluation;
 
 /// <summary>
-/// カナの統一で同じ Key になった名前が、どの規則のグループ（data/kana-rules.json の group）で同じになったかを調べる。
+/// カナの統一や記号の除去で同じ Key になった名前が、どの規則のグループ（data/kana-rules.json の group、
+/// data/symbol-rules.json の remove は "symbol"）で同じになったかを調べる。
 /// 評価の内訳を出すための近似で、各グループの置換を単純な文字列置換として当てる（長音の削除は直前の文字を見ない）。
 /// </summary>
 internal sealed class KanaRuleClassifier {
@@ -29,6 +30,14 @@ internal sealed class KanaRuleClassifier {
             .Select(m => (m.GetString()!, string.Empty))
             .ToList();
         this._groups.Add(("prolonged-sound-mark", s => ReplaceAll(s, prolonged)));
+
+        using var symbolStream = typeof(KanaRuleClassifier).Assembly.GetManifestResourceStream("symbol-rules.json")
+            ?? throw new InvalidOperationException("symbol-rules.json が埋め込まれていません。");
+        using var symbolDoc = JsonDocument.Parse(symbolStream);
+        var symbols = symbolDoc.RootElement.GetProperty("remove").EnumerateArray()
+            .Select(m => (m.GetString()!, string.Empty))
+            .ToList();
+        this._groups.Add(("symbol", s => ReplaceAll(s, symbols)));
     }
 
     private static string ReplaceAll(string s, List<(string From, string To)> pairs) {
