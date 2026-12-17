@@ -14,7 +14,7 @@ public class SharedCasesTests {
             Assert.Skip(c.Skip);
         }
 
-        var actual = EntityNameNormalizer.Normalize(c.Input);
+        var actual = EntityNameNormalizer.Normalize(c.Input, c.Options);
 
         Assert.Equal(c.Input, actual.Original);
 

@@ -20,6 +20,17 @@ public class KanaFolderTests {
         Assert.Equal(expected, KanaFolder.Default.Fold(input));
     }
 
+    [Theory]
+    [InlineData("みずほ", "みずほ", false)]
+    [InlineData("みずほ", "ミズホ", true)]
+    [InlineData("ぁゖゝゞ", "アケヽヾ", true)]
+    [InlineData("ゕ", "カ", true)]
+    [InlineData("ゟ", "ゟ", true)]
+    [InlineData("ABC漢字ア", "ABC漢字ア", true)]
+    public void Fold_HiraganaToKatakana(string input, string expected, bool hiraganaToKatakana) {
+        Assert.Equal(expected, KanaFolder.Default.Fold(input, hiraganaToKatakana));
+    }
+
     [Fact]
     public void Fold_IsIdempotent_ForEveryRule() {
         foreach (var (from, _) in ReadReplacements()) {

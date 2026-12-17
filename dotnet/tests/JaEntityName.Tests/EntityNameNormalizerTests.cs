@@ -7,6 +7,17 @@ public class EntityNameNormalizerTests {
     }
 
     [Fact]
+    public void Normalize_NullOptions_Throws() {
+        Assert.Throws<ArgumentNullException>(() => EntityNameNormalizer.Normalize("みずほ", null!));
+    }
+
+    [Fact]
+    public void Normalize_DefaultOptions_KeepsHiragana() {
+        Assert.Equal(EntityNameNormalizer.Normalize("みずほ", EntityNameOptions.Default).Key, EntityNameNormalizer.Normalize("みずほ").Key);
+        Assert.False(EntityNameOptions.Default.HiraganaToKatakana);
+    }
+
+    [Fact]
     public void Normalize_KeepsOriginal() {
         const string input = "ＡＢＣ　商事";
 

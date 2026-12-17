@@ -22,8 +22,10 @@
   - `InvariantGlobalization` が有効だと Linux で `string.Normalize` が何もしないため、その環境では `PlatformNotSupportedException` を投げる
 - [x] 比較キー用のカナ統一を追加する（PR #2、2026-12-17 マージ）
   - ヴ系の統一、ヂ→ジ・ヅ→ズ、小書き→大書き、長音の除去。ルールは `data/kana-rules.json`
+- [ ] ひらがな→カタカナの統一を利用者が選べるオプションにする（PR #7、レビュー待ち）
+  - `EntityNameOptions.HiraganaToKatakana`（既定は無効）。比較キーにだけ適用し、`CoreName` は変えない
+  - ルールは `data/kana-rules.json` の `hiraganaToKatakana`。`cases.json` の各ケースに `options` を書けるようにした
 - [ ] カナ統一の未決事項を決める
-  - ひらがな→カタカナの統一（「みずほ」と「ミズホ」を同じキーにするか）
   - ヰ→イ、ヱ→エ（ヱビス など）
   - 単独の濁点 `゛` の扱い（NFKC で空白＋結合濁点になる）
 - [x] 法人格の辞書と取り出し（最長一致。㈱、(株)、株式会社、医療法人社団 など）を追加する（PR #4、2026-12-17 マージ）

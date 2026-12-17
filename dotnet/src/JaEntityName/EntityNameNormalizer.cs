@@ -4,22 +4,29 @@ namespace JaEntityName;
 
 /// <summary>企業名を比較用キーに正規化する入口。</summary>
 public static class EntityNameNormalizer {
+    /// <summary>企業名を既定のオプションで正規化する。</summary>
+    /// <param name="name">企業名。</param>
+    /// <returns>正規化の結果。</returns>
+    public static EntityName Normalize(string name) => Normalize(name, EntityNameOptions.Default);
+
     /// <summary>企業名を正規化する。</summary>
     /// <param name="name">企業名。</param>
+    /// <param name="options">オプション。</param>
     /// <returns>正規化の結果。</returns>
     /// <remarks>
     /// 現状は NFKC 正規化、空白の除去、法人格の取り出し（先頭か末尾を辞書の最長一致で）、
     /// 比較キー用のカナ統一（<see cref="EntityName.Key"/> にだけ適用）を行う。
     /// 支店名の切り離し、異体字の統一は今後の段階で追加する。
     /// </remarks>
-    public static EntityName Normalize(string name) {
+    public static EntityName Normalize(string name, EntityNameOptions options) {
         ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(options);
         EnsureNormalizationAvailable();
 
         var text = RemoveWhitespace(name.Normalize(NormalizationForm.FormKC));
         var corporateType = CorporateTypeDictionary.Default.Extract(text);
         var coreName = corporateType.CoreName;
-        var key = KanaFolder.Default.Fold(coreName);
+        var key = KanaFolder.Default.Fold(coreName, options.HiraganaToKatakana);
 
         return new EntityName(
             Original: name,
