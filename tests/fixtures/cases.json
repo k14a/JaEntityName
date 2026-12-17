@@ -1237,6 +1237,198 @@
       },
       "tags": ["corporate-type", "english"],
       "note": "先頭の和文の法人格を優先する（末尾の英字表記は本体に残る）"
+    },
+    {
+      "id": "corp-072",
+      "input": "優良物件特定目的会社",
+      "expected": {
+        "coreName": "優良物件",
+        "corporateType": "特定目的会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type"],
+      "note": "特定目的会社（資産流動化法）"
+    },
+    {
+      "id": "corp-073",
+      "input": "特定目的会社ＹＤＴ",
+      "expected": {
+        "coreName": "YDT",
+        "corporateType": "特定目的会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "前に付く特定目的会社"
+    },
+    {
+      "id": "corp-074",
+      "input": "北海道リート投資法人",
+      "expected": {
+        "coreName": "北海道リート",
+        "corporateType": "投資法人",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type"],
+      "note": "投資法人（投信法）"
+    },
+    {
+      "id": "corp-075",
+      "input": "職業訓練法人釧路地方職業能力開発協会",
+      "expected": {
+        "coreName": "釧路地方職業能力開発協会",
+        "corporateType": "職業訓練法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "職業訓練法人"
+    },
+    {
+      "id": "corp-076",
+      "input": "有限責任中間法人ＳＰＮ北海道",
+      "expected": {
+        "coreName": "SPN北海道",
+        "corporateType": "有限責任中間法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "旧制度の中間法人"
+    },
+    {
+      "id": "corp-077",
+      "input": "無限責任中間法人アクア・クリーン協会",
+      "expected": {
+        "corporateType": "無限責任中間法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "旧制度の中間法人"
+    },
+    {
+      "id": "corp-078",
+      "input": "団地管理組合法人ラポールひばりが丘",
+      "expected": {
+        "coreName": "ラポールひばりが丘",
+        "corporateType": "団地管理組合法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "団地管理組合法人（管理組合法人より長い表記を優先）"
+    },
+    {
+      "id": "corp-079",
+      "input": "地域医療連携推進法人上川北部医療連携推進機構",
+      "expected": {
+        "corporateType": "地域医療連携推進法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "地域医療連携推進法人"
+    },
+    {
+      "id": "corp-080",
+      "input": "社会福祉連携推進法人ルピナス",
+      "expected": {
+        "coreName": "ルピナス",
+        "corporateType": "社会福祉連携推進法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "社会福祉連携推進法人"
+    },
+    {
+      "id": "corp-081",
+      "input": "準学校法人日本服装学院",
+      "expected": {
+        "coreName": "日本服装学院",
+        "corporateType": "準学校法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "準学校法人"
+    },
+    {
+      "id": "corp-082",
+      "input": "大学共同利用機関法人高エネルギー加速器研究機構",
+      "expected": {
+        "coreName": "高エネルギー加速器研究機構",
+        "corporateType": "大学共同利用機関法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "大学共同利用機関法人"
+    },
+    {
+      "id": "corp-083",
+      "input": "相続財産法人　岩永　朝子",
+      "expected": {
+        "coreName": "岩永朝子",
+        "corporateType": "相続財産法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "相続財産法人"
+    },
+    {
+      "id": "corp-084",
+      "input": "認定特定非営利活動法人北海道バーバリアンズ",
+      "expected": {
+        "coreName": "北海道バーバリアンズ",
+        "corporateType": "特定非営利活動法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "認定NPO法人は特定非営利活動法人として扱う"
+    },
+    {
+      "id": "corp-085",
+      "input": "認定ＮＰＯ法人まちづくりスポット恵み野",
+      "expected": {
+        "coreName": "まちづくりスポット恵み野",
+        "corporateType": "特定非営利活動法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "認定NPO法人"
+    },
+    {
+      "id": "corp-086",
+      "input": "特定医療法人修道会",
+      "expected": {
+        "coreName": "修道会",
+        "corporateType": "医療法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "特定医療法人は医療法人として扱う"
+    },
+    {
+      "id": "corp-087",
+      "input": "社団医療法人尚仁会",
+      "expected": {
+        "coreName": "尚仁会",
+        "corporateType": "医療法人社団"
+      },
+      "tags": ["corporate-type"],
+      "note": "社団医療法人は医療法人社団として扱う"
+    },
+    {
+      "id": "corp-088",
+      "input": "非営利型一般社団法人ねこたまご",
+      "expected": {
+        "coreName": "ねこたまご",
+        "corporateType": "一般社団法人"
+      },
+      "tags": ["corporate-type"],
+      "note": "非営利型一般社団法人は一般社団法人として扱う"
+    },
+    {
+      "id": "corp-089",
+      "input": "千歳建設企業組合",
+      "expected": {
+        "coreName": "千歳建設企業組合",
+        "corporateType": null
+      },
+      "tags": ["corporate-type"],
+      "note": "企業組合は協同組合の仲間なので取り出さない"
+    },
+    {
+      "id": "corp-090",
+      "input": "北海道電力健康保険組合",
+      "expected": {
+        "coreName": "北海道電力健康保険組合",
+        "corporateType": null
+      },
+      "tags": ["corporate-type"],
+      "note": "健康保険組合は取り出さない（本体が会社名と同じになるため）"
     }
   ]
 }
