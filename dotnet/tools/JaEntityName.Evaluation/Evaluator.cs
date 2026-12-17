@@ -95,7 +95,7 @@ internal sealed class Evaluator {
 
     /// <summary>Key が同じになった理由（上から優先）。</summary>
     public enum CollisionCause {
-        /// <summary>CoreName が違うのに、カナの統一で同じ Key になった。</summary>
+        /// <summary>CoreName が違うのに、カナの統一や記号の除去で同じ Key になった。</summary>
         KanaFolding,
 
         /// <summary>CoreName は同じで、法人格が違う（株式会社山田 と 有限会社山田）。</summary>
