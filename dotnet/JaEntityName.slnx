@@ -2,6 +2,9 @@
   <Folder Name="/src/">
     <Project Path="src/JaEntityName/JaEntityName.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/JaEntityName.Evaluation/JaEntityName.Evaluation.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/JaEntityName.Tests/JaEntityName.Tests.csproj" />
   </Folder>
