@@ -5,7 +5,8 @@
     "replacements は入力の先頭から走査し、各位置で from が一致するもののうち最長のものを1回だけ置き換える（置換結果は再走査しないので、to は統一後の形で書く）。一致しなければ1文字（コードポイント）進める。",
     "prolongedSoundMarks.always の文字は常に削除する。",
     "prolongedSoundMarks.afterKana の文字は、直前の入力文字（置換前）がかなのとき（ひらがな U+3041-U+309F、カタカナ U+30A1-U+30FA と U+30FC-U+30FF、片仮名拡張 U+31F0-U+31FF。中黒 U+30FB は含まない）か、この規則で削除された文字のときだけ削除する。",
-    "置換と削除は同じ1回の走査で行い、文字種の判定は常に置換前の入力文字で行う。"
+    "置換と削除は同じ1回の走査で行い、文字種の判定は常に置換前の入力文字で行う。",
+    "hiraganaToKatakana は利用者が選ぶオプション（既定は無効）。有効なときは、上の置換と削除を終えた結果に対して、各 ranges の first から last までのコードポイントに offset を足す（1文字ずつ、再走査なし）。"
   ],
   "replacements": [
     {"from": "ヴァ", "to": "バ", "group": "vu"},
@@ -76,5 +77,11 @@
   "prolongedSoundMarks": {
     "always": ["ー"],
     "afterKana": ["-", "‐", "‑", "‒", "–", "—", "―", "−", "~", "〜"]
+  },
+  "hiraganaToKatakana": {
+    "ranges": [
+      {"first": "ぁ", "last": "ゖ", "offset": 96},
+      {"first": "ゝ", "last": "ゞ", "offset": 96}
+    ]
   }
 }

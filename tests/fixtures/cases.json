@@ -233,6 +233,89 @@
       "note": "カナなし（変化しない）"
     },
     {
+      "id": "kana-025",
+      "input": "みずほ",
+      "expected": {
+        "key": "みずほ"
+      },
+      "tags": ["kana", "hiragana-to-katakana"],
+      "note": "既定ではひらがなはそのまま"
+    },
+    {
+      "id": "kana-026",
+      "input": "みずほ",
+      "options": {"hiraganaToKatakana": true},
+      "expected": {
+        "key": "ミズホ",
+        "coreName": "みずほ"
+      },
+      "tags": ["kana", "hiragana-to-katakana"],
+      "note": "オプションでカタカナに揃える。CoreName は変えない"
+    },
+    {
+      "id": "kana-027",
+      "input": "ミズホ",
+      "options": {"hiraganaToKatakana": true},
+      "expected": {
+        "key": "ミズホ"
+      },
+      "tags": ["kana", "hiragana-to-katakana"],
+      "note": "カタカナはそのまま"
+    },
+    {
+      "id": "kana-028",
+      "input": "きゃらめる",
+      "options": {"hiraganaToKatakana": true},
+      "expected": {
+        "key": "キヤラメル"
+      },
+      "tags": ["kana", "hiragana-to-katakana"],
+      "note": "小書きの統一の後でカタカナに"
+    },
+    {
+      "id": "kana-029",
+      "input": "ゔぁいおりん",
+      "options": {"hiraganaToKatakana": true},
+      "expected": {
+        "key": "バイオリン"
+      },
+      "tags": ["kana", "hiragana-to-katakana"],
+      "note": "ゔぁ→ば→バ"
+    },
+    {
+      "id": "kana-030",
+      "input": "らーめん",
+      "options": {"hiraganaToKatakana": true},
+      "expected": {
+        "key": "ラメン"
+      },
+      "tags": ["kana", "hiragana-to-katakana"],
+      "note": "長音の除去の後でカタカナに"
+    },
+    {
+      "id": "kana-031",
+      "input": "いすゞ",
+      "options": {"hiraganaToKatakana": true},
+      "expected": {
+        "key": "イスヾ"
+      },
+      "tags": ["kana", "hiragana-to-katakana"],
+      "note": "踊り字 ゞ→ヾ"
+    },
+    {
+      "id": "kana-032",
+      "input": "株式会社みずほ銀行",
+      "options": {"hiraganaToKatakana": true},
+      "expected": {
+        "key": "ミズホ銀行",
+        "coreName": "みずほ銀行",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["kana", "hiragana-to-katakana"],
+      "note": "法人格の取り出しと組み合わせ"
+    },
+    {
       "id": "corp-001",
       "input": "㈱山田商店",
       "expected": {

@@ -35,6 +35,8 @@
 | `expected.corporateType` | | 正規形の法人格（`CorporateType`）。なしは `null`。 |
 | `expected.position` | | `"none"`、`"prefix"`、`"suffix"` のいずれか。 |
 | `expected.branchName` | | 支店・営業所など（`BranchName`）。なしは `null`。 |
+| `options` | | 正規化のオプション。省略時は既定（すべて無効）。知らないオプション名があると失敗します。 |
+| `options.hiraganaToKatakana` | | `true` で比較キーのひらがなをカタカナに揃えます（C# は `EntityNameOptions.HiraganaToKatakana`）。 |
 | `tags` | | 分類用のタグ。 |
 | `note` | | 補足。 |
 | `skip` | | 文字列があればその理由でスキップします（未実装の段階のケースを先に書いておく用途）。 |

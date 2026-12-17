@@ -7,6 +7,7 @@ internal sealed record SharedCase(
     string Id,
     string Input,
     JsonElement Expected,
+    EntityNameOptions Options,
     string? Skip,
     string? Note);
 
@@ -36,12 +37,25 @@ internal static class SharedCases {
                 Id: item.GetProperty("id").GetString()!,
                 Input: item.GetProperty("input").GetString()!,
                 Expected: item.GetProperty("expected").Clone(),
+                Options: item.TryGetProperty("options", out var options) ? ParseOptions(options) : EntityNameOptions.Default,
                 Skip: item.TryGetProperty("skip", out var skip) ? skip.GetString() : null,
                 Note: item.TryGetProperty("note", out var note) ? note.GetString() : null);
 
             if (!result.TryAdd(c.Id, c)) {
                 throw new InvalidOperationException($"Duplicate case id '{c.Id}' in cases.json.");
             }
+        }
+
+        return result;
+    }
+
+    private static EntityNameOptions ParseOptions(JsonElement options) {
+        var result = EntityNameOptions.Default;
+        foreach (var prop in options.EnumerateObject()) {
+            result = prop.Name switch {
+                "hiraganaToKatakana" => result with { HiraganaToKatakana = prop.Value.GetBoolean() },
+                _ => throw new InvalidOperationException($"Unknown option '{prop.Name}' in cases.json."),
+            };
         }
 
         return result;

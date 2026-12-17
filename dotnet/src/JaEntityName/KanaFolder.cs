@@ -20,11 +20,13 @@ internal sealed class KanaFolder {
     private readonly Dictionary<char, (string From, string To)[]> _replacements;
     private readonly HashSet<string> _alwaysRemove;
     private readonly HashSet<string> _removeAfterKana;
+    private readonly (char First, char Last, int Offset)[] _hiraganaToKatakana;
 
     private KanaFolder(
         IEnumerable<(string From, string To)> replacements,
         IEnumerable<string> alwaysRemove,
-        IEnumerable<string> removeAfterKana) {
+        IEnumerable<string> removeAfterKana,
+        IEnumerable<(char First, char Last, int Offset)> hiraganaToKatakana) {
         this._replacements = replacements
             .GroupBy(r => r.From[0])
             .ToDictionary(
@@ -32,6 +34,7 @@ internal sealed class KanaFolder {
                 g => g.OrderByDescending(r => r.From.Length).ToArray());
         this._alwaysRemove = new HashSet<string>(alwaysRemove, StringComparer.Ordinal);
         this._removeAfterKana = new HashSet<string>(removeAfterKana, StringComparer.Ordinal);
+        this._hiraganaToKatakana = hiraganaToKatakana.ToArray();
     }
 
     internal static KanaFolder Load(System.IO.Stream json) {
@@ -52,14 +55,51 @@ internal sealed class KanaFolder {
         return new KanaFolder(
             replacements,
             ReadStrings(marks.GetProperty("always")),
-            ReadStrings(marks.GetProperty("afterKana")));
+            ReadStrings(marks.GetProperty("afterKana")),
+            ReadRanges(root.GetProperty("hiraganaToKatakana").GetProperty("ranges")));
+    }
+
+    private static List<(char First, char Last, int Offset)> ReadRanges(JsonElement array) {
+        var ranges = new List<(char, char, int)>();
+        foreach (var r in array.EnumerateArray()) {
+            var first = r.GetProperty("first").GetString();
+            var last = r.GetProperty("last").GetString();
+            if (first is not { Length: 1 } || last is not { Length: 1 } || first[0] > last[0]) {
+                throw new InvalidOperationException("kana-rules.json: hiraganaToKatakana の first と last は BMP の1文字で、first <= last にしてください。");
+            }
+
+            ranges.Add((first[0], last[0], r.GetProperty("offset").GetInt32()));
+        }
+
+        return ranges;
     }
 
     private static string[] ReadStrings(JsonElement array) =>
         array.EnumerateArray().Select(e => e.GetString() ?? string.Empty).Where(s => s.Length > 0).ToArray();
 
     /// <summary>カナを比較キー用に統一する。</summary>
-    public string Fold(string input) {
+    /// <param name="input">統一する文字列。</param>
+    /// <param name="hiraganaToKatakana">ひらがなをカタカナに揃えるか。</param>
+    public string Fold(string input, bool hiraganaToKatakana = false) {
+        var folded = this.FoldCore(input);
+        return hiraganaToKatakana ? this.ToKatakana(folded) : folded;
+    }
+
+    private string ToKatakana(string input) {
+        var chars = input.ToCharArray();
+        for (var i = 0; i < chars.Length; i++) {
+            foreach (var (first, last, offset) in this._hiraganaToKatakana) {
+                if (chars[i] >= first && chars[i] <= last) {
+                    chars[i] = (char)(chars[i] + offset);
+                    break;
+                }
+            }
+        }
+
+        return new string(chars);
+    }
+
+    private string FoldCore(string input) {
         if (string.IsNullOrEmpty(input)) {
             return input ?? string.Empty;
         }
