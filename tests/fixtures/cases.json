@@ -395,6 +395,57 @@
       "note": "半角の濁点は NFKC で結合する"
     },
     {
+      "id": "kana-041",
+      "input": "株式会社マサール",
+      "options": {"removeProlongedSoundMarks": false},
+      "expected": {
+        "key": "マサール",
+        "coreName": "マサール",
+        "corporateType": "株式会社"
+      },
+      "tags": ["kana", "prolonged-sound-mark-option"],
+      "note": "長音を残すと マサル とは別のキーになる"
+    },
+    {
+      "id": "kana-042",
+      "input": "株式会社マサール",
+      "expected": {
+        "key": "マサル"
+      },
+      "tags": ["kana", "prolonged-sound-mark-option"],
+      "note": "既定では長音を除く"
+    },
+    {
+      "id": "kana-043",
+      "input": "サ--ビス",
+      "options": {"removeProlongedSoundMarks": false},
+      "expected": {
+        "key": "サ--ビス"
+      },
+      "tags": ["kana", "prolonged-sound-mark-option"],
+      "note": "長音の代わりの記号も残す"
+    },
+    {
+      "id": "kana-044",
+      "input": "フォーティー",
+      "options": {"removeProlongedSoundMarks": false},
+      "expected": {
+        "key": "フオーテイー"
+      },
+      "tags": ["kana", "prolonged-sound-mark-option"],
+      "note": "長音を残しても小書きは大書きにする"
+    },
+    {
+      "id": "kana-045",
+      "input": "らーめん",
+      "options": {"hiraganaToKatakana": true, "removeProlongedSoundMarks": false},
+      "expected": {
+        "key": "ラーメン"
+      },
+      "tags": ["kana", "hiragana-to-katakana", "prolonged-sound-mark-option"],
+      "note": "2 つのオプションを合わせて使う"
+    },
+    {
       "id": "corp-001",
       "input": "㈱山田商店",
       "expected": {

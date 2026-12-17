@@ -80,8 +80,9 @@ internal sealed class KanaFolder {
     /// <summary>カナを比較キー用に統一する。</summary>
     /// <param name="input">統一する文字列。</param>
     /// <param name="hiraganaToKatakana">ひらがなをカタカナに揃えるか。</param>
-    public string Fold(string input, bool hiraganaToKatakana = false) {
-        var folded = this.FoldCore(input);
+    /// <param name="removeProlongedSoundMarks">長音記号（と長音の代わりの記号）を除くか。</param>
+    public string Fold(string input, bool hiraganaToKatakana = false, bool removeProlongedSoundMarks = true) {
+        var folded = this.FoldCore(input, removeProlongedSoundMarks);
         return hiraganaToKatakana ? this.ToKatakana(folded) : folded;
     }
 
@@ -99,7 +100,7 @@ internal sealed class KanaFolder {
         return new string(chars);
     }
 
-    private string FoldCore(string input) {
+    private string FoldCore(string input, bool removeProlongedSoundMarks) {
         if (string.IsNullOrEmpty(input)) {
             return input ?? string.Empty;
         }
@@ -120,7 +121,9 @@ internal sealed class KanaFolder {
             var length = char.IsHighSurrogate(input[i]) && i + 1 < input.Length && char.IsLowSurrogate(input[i + 1]) ? 2 : 1;
             var current = input.Substring(i, length);
 
-            if (this._alwaysRemove.Contains(current)) {
+            if (!removeProlongedSoundMarks) {
+                sb.Append(current);
+            } else if (this._alwaysRemove.Contains(current)) {
                 previousAllowsMarkRemoval = length == 1 && IsKana(input[i]);
             } else if (previousAllowsMarkRemoval && this._removeAfterKana.Contains(current)) {
                 // 削除。連続する長音記号も続けて削除できるよう true のまま
