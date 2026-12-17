@@ -9,20 +9,21 @@ public static class EntityNameNormalizer
     /// <param name="name">企業名。</param>
     /// <returns>正規化の結果。</returns>
     /// <remarks>
-    /// 現状は骨組みで、NFKC 正規化と空白の除去のみを行う。
-    /// 法人格の取り出し、支店名の切り離し、カナの統一、異体字の統一は今後の段階で追加する。
+    /// 現状は NFKC 正規化、空白の除去、比較キー用のカナ統一（<see cref="EntityName.Key"/> にだけ適用）を行う。
+    /// 法人格の取り出し、支店名の切り離し、異体字の統一は今後の段階で追加する。
     /// </remarks>
     public static EntityName Normalize(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
         EnsureNormalizationAvailable();
 
-        var text = RemoveWhitespace(name.Normalize(NormalizationForm.FormKC));
+        var coreName = RemoveWhitespace(name.Normalize(NormalizationForm.FormKC));
+        var key = KanaFolder.Default.Fold(coreName);
 
         return new EntityName(
             Original: name,
-            Key: text,
-            CoreName: text,
+            Key: key,
+            CoreName: coreName,
             CorporateType: null,
             Position: CorporateTypePosition.None,
             BranchName: null);
