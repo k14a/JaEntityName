@@ -3,17 +3,14 @@ using System.Text.Json;
 namespace JaEntityName.Tests;
 
 /// <summary>両言語共通のテストケース（tests/fixtures/cases.json）を回す。</summary>
-public class SharedCasesTests
-{
+public class SharedCasesTests {
     public static TheoryData<string> CaseIds => SharedCases.Ids();
 
     [Theory]
     [MemberData(nameof(CaseIds))]
-    public void Normalize_MatchesSharedCase(string id)
-    {
+    public void Normalize_MatchesSharedCase(string id) {
         var c = SharedCases.All[id];
-        if (c.Skip is not null)
-        {
+        if (c.Skip is not null) {
             Assert.Skip(c.Skip);
         }
 
@@ -22,10 +19,8 @@ public class SharedCasesTests
         Assert.Equal(c.Input, actual.Original);
 
         // expected に書かれたフィールドだけを比べる（省略したものは検証しない）
-        foreach (var prop in c.Expected.EnumerateObject())
-        {
-            switch (prop.Name)
-            {
+        foreach (var prop in c.Expected.EnumerateObject()) {
+            switch (prop.Name) {
                 case "key":
                     Assert.Equal(prop.Value.GetString(), actual.Key);
                     break;
@@ -51,8 +46,7 @@ public class SharedCasesTests
     private static string? StringOrNull(JsonElement value) =>
         value.ValueKind == JsonValueKind.Null ? null : value.GetString();
 
-    private static CorporateTypePosition ParsePosition(string? value) => value switch
-    {
+    private static CorporateTypePosition ParsePosition(string? value) => value switch {
         "none" => CorporateTypePosition.None,
         "prefix" => CorporateTypePosition.Prefix,
         "suffix" => CorporateTypePosition.Suffix,

@@ -31,7 +31,7 @@ Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な
 
 ## 構成
 
-```
+```text
 data/              両言語で共有する正規化ルールの JSON
 tests/fixtures/    両言語で共有するテストケース（cases.json）
 dotnet/            C# 版（net8.0 / net10.0）
