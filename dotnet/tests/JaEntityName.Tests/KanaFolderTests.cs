@@ -31,6 +31,17 @@ public class KanaFolderTests {
         Assert.Equal(expected, KanaFolder.Default.Fold(input, hiraganaToKatakana));
     }
 
+    [Theory]
+    [InlineData("マサール", "マサル", true)]
+    [InlineData("マサール", "マサール", false)]
+    [InlineData("ラーメン", "ラーメン", false)]
+    [InlineData("サ〜ビス", "サ〜ビス", false)]
+    [InlineData("ヴォーカル", "ボーカル", false)]
+    [InlineData("A-B", "A-B", true)]
+    public void Fold_RemoveProlongedSoundMarks(string input, string expected, bool removeProlongedSoundMarks) {
+        Assert.Equal(expected, KanaFolder.Default.Fold(input, removeProlongedSoundMarks: removeProlongedSoundMarks));
+    }
+
     [Fact]
     public void Fold_IsIdempotent_ForEveryRule() {
         foreach (var (from, _) in ReadReplacements()) {

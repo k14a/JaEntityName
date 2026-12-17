@@ -54,6 +54,7 @@ internal static class SharedCases {
         foreach (var prop in options.EnumerateObject()) {
             result = prop.Name switch {
                 "hiraganaToKatakana" => result with { HiraganaToKatakana = prop.Value.GetBoolean() },
+                "removeProlongedSoundMarks" => result with { RemoveProlongedSoundMarks = prop.Value.GetBoolean() },
                 _ => throw new InvalidOperationException($"Unknown option '{prop.Name}' in cases.json."),
             };
         }

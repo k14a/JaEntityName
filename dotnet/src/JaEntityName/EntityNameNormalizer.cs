@@ -28,7 +28,7 @@ public static class EntityNameNormalizer {
         var text = RemoveWhitespace(name.Normalize(NormalizationForm.FormKC)).Normalize(NormalizationForm.FormC);
         var corporateType = CorporateTypeDictionary.Default.Extract(text);
         var coreName = corporateType.CoreName;
-        var key = KanaFolder.Default.Fold(coreName, options.HiraganaToKatakana);
+        var key = KanaFolder.Default.Fold(coreName, options.HiraganaToKatakana, options.RemoveProlongedSoundMarks);
 
         return new EntityName(
             Original: name,

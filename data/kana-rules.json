@@ -4,6 +4,7 @@
   "semantics": [
     "入力の CoreName は、NFKC・空白の除去の後に NFC をかけた形なので、かなと結合できる濁点・半濁点（U+3099・U+309A）はすでに結合済み。replacements の combining-mark は、結合先がなく残った濁点・半濁点をキーから除く。",
     "replacements は入力の先頭から走査し、各位置で from が一致するもののうち最長のものを1回だけ置き換える（置換結果は再走査しないので、to は統一後の形で書く）。一致しなければ1文字（コードポイント）進める。",
+    "prolongedSoundMarks の削除は利用者が選ぶオプション removeProlongedSoundMarks（既定は有効）。無効なときは always と afterKana のどちらの文字も削除せずに残す（置換は行う）。",
     "prolongedSoundMarks.always の文字は常に削除する。",
     "prolongedSoundMarks.afterKana の文字は、直前の入力文字（置換前）がかなのとき（ひらがな U+3041-U+309F、カタカナ U+30A1-U+30FA と U+30FC-U+30FF、片仮名拡張 U+31F0-U+31FF。中黒 U+30FB は含まない）か、この規則で削除された文字のときだけ削除する。",
     "置換と削除は同じ1回の走査で行い、文字種の判定は常に置換前の入力文字で行う。",
