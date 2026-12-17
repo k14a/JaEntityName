@@ -231,6 +231,344 @@
       },
       "tags": ["kana"],
       "note": "カナなし（変化しない）"
+    },
+    {
+      "id": "corp-001",
+      "input": "㈱山田商店",
+      "expected": {
+        "key": "山田商店",
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "囲み文字の㈱（NFKC で (株)）"
+    },
+    {
+      "id": "corp-002",
+      "input": "（株）山田商店",
+      "expected": {
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "全角かっこの（株）"
+    },
+    {
+      "id": "corp-003",
+      "input": "(株)山田商店",
+      "expected": {
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "半角かっこの(株)"
+    },
+    {
+      "id": "corp-004",
+      "input": "山田商店㈱",
+      "expected": {
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type"],
+      "note": "後ろの㈱"
+    },
+    {
+      "id": "corp-005",
+      "input": "株式会社　山田商店",
+      "expected": {
+        "key": "山田商店",
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "法人格の後の全角スペース"
+    },
+    {
+      "id": "corp-006",
+      "input": "山田商店株式会社",
+      "expected": {
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type"],
+      "note": "後株"
+    },
+    {
+      "id": "corp-007",
+      "input": "㍿山田商店",
+      "expected": {
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "組文字の㍿（NFKC で 株式会社）"
+    },
+    {
+      "id": "corp-008",
+      "input": "有限会社キャノン",
+      "expected": {
+        "key": "キヤノン",
+        "coreName": "キャノン",
+        "corporateType": "有限会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "法人格を除いてからカナ統一"
+    },
+    {
+      "id": "corp-009",
+      "input": "㈲山田",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "有限会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "囲み文字の㈲"
+    },
+    {
+      "id": "corp-010",
+      "input": "合同会社DMM.com",
+      "expected": {
+        "coreName": "DMM.com",
+        "corporateType": "合同会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "合同会社"
+    },
+    {
+      "id": "corp-011",
+      "input": "医療法人社団山田会",
+      "expected": {
+        "coreName": "山田会",
+        "corporateType": "医療法人社団",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "最長一致（医療法人 ではなく 医療法人社団）"
+    },
+    {
+      "id": "corp-012",
+      "input": "医療法人山田会",
+      "expected": {
+        "coreName": "山田会",
+        "corporateType": "医療法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "医療法人"
+    },
+    {
+      "id": "corp-013",
+      "input": "社会医療法人山田会",
+      "expected": {
+        "coreName": "山田会",
+        "corporateType": "社会医療法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "社会医療法人"
+    },
+    {
+      "id": "corp-014",
+      "input": "一般社団法人日本山田協会",
+      "expected": {
+        "coreName": "日本山田協会",
+        "corporateType": "一般社団法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "最長一致（社団法人 ではなく 一般社団法人）"
+    },
+    {
+      "id": "corp-015",
+      "input": "公益財団法人山田記念財団",
+      "expected": {
+        "coreName": "山田記念財団",
+        "corporateType": "公益財団法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "先頭で見つかれば末尾は見ない"
+    },
+    {
+      "id": "corp-016",
+      "input": "特定非営利活動法人山田の会",
+      "expected": {
+        "coreName": "山田の会",
+        "corporateType": "特定非営利活動法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "特定非営利活動法人"
+    },
+    {
+      "id": "corp-017",
+      "input": "ＮＰＯ法人山田の会",
+      "expected": {
+        "coreName": "山田の会",
+        "corporateType": "特定非営利活動法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "全角の NPO法人（別表記）"
+    },
+    {
+      "id": "corp-018",
+      "input": "有限責任監査法人トーマツ",
+      "expected": {
+        "key": "トマツ",
+        "coreName": "トーマツ",
+        "corporateType": "有限責任監査法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "最長一致（監査法人 ではなく 有限責任監査法人）"
+    },
+    {
+      "id": "corp-019",
+      "input": "山田監査法人",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "監査法人",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type"],
+      "note": "後ろの監査法人"
+    },
+    {
+      "id": "corp-020",
+      "input": "学校法人山田学園",
+      "expected": {
+        "coreName": "山田学園",
+        "corporateType": "学校法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "学校法人"
+    },
+    {
+      "id": "corp-021",
+      "input": "社会福祉法人山田福祉会",
+      "expected": {
+        "coreName": "山田福祉会",
+        "corporateType": "社会福祉法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "社会福祉法人"
+    },
+    {
+      "id": "corp-022",
+      "input": "㈳日本山田協会",
+      "expected": {
+        "coreName": "日本山田協会",
+        "corporateType": "社団法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "囲み文字の㈳"
+    },
+    {
+      "id": "corp-023",
+      "input": "株式会社山田株式会社",
+      "expected": {
+        "coreName": "山田株式会社",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "取り出すのは1つだけ（先頭を優先）"
+    },
+    {
+      "id": "corp-024",
+      "input": "𠮷野家株式会社",
+      "expected": {
+        "coreName": "𠮷野家",
+        "corporateType": "株式会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type"],
+      "note": "サロゲートペアを含む本体"
+    },
+    {
+      "id": "corp-025",
+      "input": "合同会社ヴィクトリア",
+      "expected": {
+        "key": "ビクトリア",
+        "coreName": "ヴィクトリア",
+        "corporateType": "合同会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "法人格の取り出しとカナ統一"
+    },
+    {
+      "id": "corp-026",
+      "input": "株式会社",
+      "expected": {
+        "key": "株式会社",
+        "coreName": "株式会社",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type"],
+      "note": "法人格だけなら取り出さない"
+    },
+    {
+      "id": "corp-027",
+      "input": "(株)",
+      "expected": {
+        "coreName": "(株)",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type"],
+      "note": "略記だけなら取り出さない"
+    },
+    {
+      "id": "corp-028",
+      "input": "山田商店",
+      "expected": {
+        "coreName": "山田商店",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type"],
+      "note": "法人格なし"
+    },
+    {
+      "id": "corp-029",
+      "input": "株式山田",
+      "expected": {
+        "coreName": "株式山田",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type"],
+      "note": "法人格の一部だけでは取り出さない"
+    },
+    {
+      "id": "corp-030",
+      "input": "山田(株)東京支店",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "branchName": "東京支店"
+      },
+      "tags": ["corporate-type"],
+      "note": "支店名を切り離した後の末尾の法人格",
+      "skip": "v0.2 の支店名の切り離しで対応する"
     }
   ]
 }
