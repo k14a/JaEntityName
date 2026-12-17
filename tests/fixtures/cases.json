@@ -1149,6 +1149,94 @@
       },
       "tags": ["corporate-type"],
       "note": "信用金庫も取り出さない"
+    },
+    {
+      "id": "corp-064",
+      "input": "Ｙ．Ｋ．Ｄｅｓｉｇｎ株式会社",
+      "expected": {
+        "coreName": "Y.K.Design",
+        "corporateType": "株式会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "先頭の英字略語より末尾の和文の法人格を優先する（全件データの例）"
+    },
+    {
+      "id": "corp-065",
+      "input": "Ｋ．Ｋ．トランスポート合同会社",
+      "expected": {
+        "coreName": "K.K.トランスポート",
+        "corporateType": "合同会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "K.K. で始まる合同会社"
+    },
+    {
+      "id": "corp-066",
+      "input": "ＬＬＣ株式会社",
+      "expected": {
+        "coreName": "LLC",
+        "corporateType": "株式会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "LLC という名前の株式会社"
+    },
+    {
+      "id": "corp-067",
+      "input": "ｉｎｃ．合同会社",
+      "expected": {
+        "coreName": "inc.",
+        "corporateType": "合同会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "inc. という名前の合同会社"
+    },
+    {
+      "id": "corp-068",
+      "input": "Ｃｏｒｐｏｒａｔｉｏｎ　ＳＡＫＵＲＡ株式会社",
+      "expected": {
+        "coreName": "CorporationSAKURA",
+        "corporateType": "株式会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "先頭の Corporation より末尾の株式会社"
+    },
+    {
+      "id": "corp-069",
+      "input": "ＬＬＣアオイ",
+      "expected": {
+        "coreName": "アオイ",
+        "corporateType": "合同会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "和文の法人格がなければ先頭の英字表記を取り出す"
+    },
+    {
+      "id": "corp-070",
+      "input": "Yamada Co.,Ltd.",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "Co.,Ltd.",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "和文の法人格がなければ末尾の英字表記を取り出す"
+    },
+    {
+      "id": "corp-071",
+      "input": "株式会社ABC Inc.",
+      "expected": {
+        "coreName": "ABCInc.",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "先頭の和文の法人格を優先する（末尾の英字表記は本体に残る）"
     }
   ]
 }
