@@ -5,15 +5,18 @@
 
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
-> 開発中です。現状は骨組みのみで、NFKC 正規化と空白の除去だけを行います。
+> 開発中です（v0.1 に向けて作業中）。現状は NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、カナの統一を行います。
 
 ## 使い方（C#）
 
 ```csharp
 using JaEntityName;
 
-var result = EntityNameNormalizer.Normalize("ＡＢＣ　商事");
-// result.Key == "ABC商事"
+var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シー");
+// result.Key           == "エビシ"（記号と長音を除いた比較用キー）
+// result.CoreName      == "エー・ビー・シー"
+// result.CorporateType == "株式会社"
+// result.Position      == CorporateTypePosition.Prefix
 ```
 
 `EntityName` の各フィールド：
@@ -22,10 +25,28 @@ var result = EntityNameNormalizer.Normalize("ＡＢＣ　商事");
 | --- | --- |
 | `Original` | 入力そのまま |
 | `Key` | 比較用キー |
-| `CoreName` | 法人格・支店名などを除いた本体 |
+| `CoreName` | 法人格・支店名などを除いた本体。記号の異体（ハイフン・中黒・括弧など）は揃えるが、消さない |
 | `CorporateType` | 正規形の法人格（なければ `null`） |
 | `Position` | 法人格の位置（`None` / `Prefix` / `Suffix`） |
 | `BranchName` | 支店・営業所など（なければ `null`） |
+
+### オプション
+
+既定値はおすすめの設定です。こだわりたい部分だけ `EntityNameOptions` で変えてください。どれも `Key` にだけ効き、`CoreName` は変えません。
+
+| オプション | 既定（おすすめ） | 内容 |
+| --- | --- | --- |
+| `RemoveSymbols` | `true` | 記号（`&` `'` `,` `‐` `.` `・` `(` `)` など）を `Key` から除く。`A・B`・`A&B`・`AB` が同じキーになる |
+| `RemoveProlongedSoundMarks` | `true` | 長音記号 `ー` と、かなの後の長音の代わりの記号を除く。`マサール` と `マサル` が同じキーになる |
+| `HiraganaToKatakana` | `false` | ひらがなをカタカナに揃える。`みずほ` と `ミズホ` が同じキーになる |
+
+```csharp
+var options = new EntityNameOptions { RemoveSymbols = false };
+var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シー", options);
+// result.Key == "エ・ビ・シ"
+```
+
+`Key` には法人格を含めません。別の法人を区別したいときは `CorporateType` も合わせて比べてください（株式会社山田 と 有限会社山田 は同じ `Key` になります）。
 
 Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な環境では `PlatformNotSupportedException` を投げます。
 
