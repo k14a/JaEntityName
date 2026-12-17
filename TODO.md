@@ -18,9 +18,9 @@
 
 ### 対応内容
 
-- [ ] モノレポの骨組み（`dotnet/`・`data/`・`tests/fixtures/`・`python/`、CI）を追加する（PR #1、CI 通過、マージ待ち）
+- [x] モノレポの骨組み（`dotnet/`・`data/`・`tests/fixtures/`・`python/`、CI）を追加する（PR #1、2026-12-17 マージ）
   - `InvariantGlobalization` が有効だと Linux で `string.Normalize` が何もしないため、その環境では `PlatformNotSupportedException` を投げる
-- [ ] 比較キー用のカナ統一を追加する（PR #2、#1 の上に積んだ状態。#1 のマージ後に develop へ付け替える）
+- [x] 比較キー用のカナ統一を追加する（PR #2、2026-12-17 マージ）
   - ヴ系の統一、ヂ→ジ・ヅ→ズ、小書き→大書き、長音の除去。ルールは `data/kana-rules.json`
 - [ ] カナ統一の未決事項を決める
   - ひらがな→カタカナの統一（「みずほ」と「ミズホ」を同じキーにするか）
