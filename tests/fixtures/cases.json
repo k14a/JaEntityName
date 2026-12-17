@@ -12,6 +12,225 @@
       },
       "tags": ["nfkc", "whitespace"],
       "note": "全角英字は NFKC で半角に、全角スペースは除去"
+    },
+    {
+      "id": "kana-001",
+      "input": "キャノン",
+      "expected": {
+        "key": "キヤノン",
+        "coreName": "キャノン"
+      },
+      "tags": ["kana"],
+      "note": "小書き→大書き（ャ→ヤ）"
+    },
+    {
+      "id": "kana-002",
+      "input": "シャープ",
+      "expected": {
+        "key": "シヤプ"
+      },
+      "tags": ["kana"],
+      "note": "小書き＋長音除去"
+    },
+    {
+      "id": "kana-003",
+      "input": "ニッポン",
+      "expected": {
+        "key": "ニツポン"
+      },
+      "tags": ["kana"],
+      "note": "促音ッ→ツ"
+    },
+    {
+      "id": "kana-004",
+      "input": "ｷｬﾉﾝ",
+      "expected": {
+        "key": "キヤノン"
+      },
+      "tags": ["kana"],
+      "note": "半角カナ（NFKC 後に統一）"
+    },
+    {
+      "id": "kana-005",
+      "input": "霞ヶ関ビル",
+      "expected": {
+        "key": "霞ケ関ビル"
+      },
+      "tags": ["kana"],
+      "note": "ヶ→ケ"
+    },
+    {
+      "id": "kana-006",
+      "input": "きゃらめる",
+      "expected": {
+        "key": "きやらめる"
+      },
+      "tags": ["kana"],
+      "note": "ひらがなの小書き"
+    },
+    {
+      "id": "kana-007",
+      "input": "ヂーゼル",
+      "expected": {
+        "key": "ジゼル",
+        "coreName": "ヂーゼル"
+      },
+      "tags": ["kana"],
+      "note": "ヂ→ジ、長音除去"
+    },
+    {
+      "id": "kana-008",
+      "input": "ツヅキ",
+      "expected": {
+        "key": "ツズキ"
+      },
+      "tags": ["kana"],
+      "note": "ヅ→ズ"
+    },
+    {
+      "id": "kana-009",
+      "input": "ちぢみ",
+      "expected": {
+        "key": "ちじみ"
+      },
+      "tags": ["kana"],
+      "note": "ぢ→じ"
+    },
+    {
+      "id": "kana-010",
+      "input": "ヴィクトリア",
+      "expected": {
+        "key": "ビクトリア",
+        "coreName": "ヴィクトリア"
+      },
+      "tags": ["kana"],
+      "note": "ヴィ→ビ"
+    },
+    {
+      "id": "kana-011",
+      "input": "ヴァイオリン",
+      "expected": {
+        "key": "バイオリン"
+      },
+      "tags": ["kana"],
+      "note": "ヴァ→バ（ブア にならない）"
+    },
+    {
+      "id": "kana-012",
+      "input": "ヴェルデ",
+      "expected": {
+        "key": "ベルデ"
+      },
+      "tags": ["kana"],
+      "note": "ヴェ→ベ"
+    },
+    {
+      "id": "kana-013",
+      "input": "ヴォーグ",
+      "expected": {
+        "key": "ボグ"
+      },
+      "tags": ["kana"],
+      "note": "ヴォ→ボ、長音除去"
+    },
+    {
+      "id": "kana-014",
+      "input": "ヴ",
+      "expected": {
+        "key": "ブ"
+      },
+      "tags": ["kana"],
+      "note": "単独のヴ"
+    },
+    {
+      "id": "kana-015",
+      "input": "ヴュー",
+      "expected": {
+        "key": "ビユ"
+      },
+      "tags": ["kana"],
+      "note": "ヴュ→ビユ（小書きも統一後の形）"
+    },
+    {
+      "id": "kana-016",
+      "input": "ｳﾞｨﾝﾃｰｼﾞ",
+      "expected": {
+        "key": "ビンテジ"
+      },
+      "tags": ["kana"],
+      "note": "半角ｳﾞ（NFKC で ヴ）"
+    },
+    {
+      "id": "kana-017",
+      "input": "コーポレーション",
+      "expected": {
+        "key": "コポレシヨン"
+      },
+      "tags": ["kana"],
+      "note": "長音・小書き"
+    },
+    {
+      "id": "kana-018",
+      "input": "コ－ポ",
+      "expected": {
+        "key": "コポ"
+      },
+      "tags": ["kana"],
+      "note": "全角マイナス（NFKC で -）をカナの後で除去"
+    },
+    {
+      "id": "kana-019",
+      "input": "サ--ビス",
+      "expected": {
+        "key": "サビス"
+      },
+      "tags": ["kana"],
+      "note": "連続する長音代わりの記号"
+    },
+    {
+      "id": "kana-020",
+      "input": "エイチ・ツー・オー",
+      "expected": {
+        "key": "エイチ・ツ・オ"
+      },
+      "tags": ["kana"],
+      "note": "中黒は残す、長音は除去"
+    },
+    {
+      "id": "kana-021",
+      "input": "A-1",
+      "expected": {
+        "key": "A-1"
+      },
+      "tags": ["kana"],
+      "note": "英数字の間のハイフンは残す"
+    },
+    {
+      "id": "kana-022",
+      "input": "ドコモ・-X",
+      "expected": {
+        "key": "ドコモ・-X"
+      },
+      "tags": ["kana"],
+      "note": "中黒の後のハイフンは残す"
+    },
+    {
+      "id": "kana-023",
+      "input": "ラーメン〜",
+      "expected": {
+        "key": "ラメン"
+      },
+      "tags": ["kana"],
+      "note": "波ダッシュ（カナの後）"
+    },
+    {
+      "id": "kana-024",
+      "input": "日本電信電話",
+      "expected": {
+        "key": "日本電信電話"
+      },
+      "tags": ["kana"],
+      "note": "カナなし（変化しない）"
     }
   ]
 }
