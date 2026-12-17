@@ -1,8 +1,7 @@
 namespace JaEntityName;
 
 /// <summary>法人格が企業名のどこに付いていたか。</summary>
-public enum CorporateTypePosition
-{
+public enum CorporateTypePosition {
     /// <summary>法人格なし。</summary>
     None = 0,
 

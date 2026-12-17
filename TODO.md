@@ -37,6 +37,19 @@
 - [ ] NFKC の後の空白・記号の整理のルールを決める
 - [ ] v0.1 として README に使い方を書く
 
+## TODO: 整形ルールを k14a/HoujinBangou と揃える（2026-12-17）
+
+### 背景
+
+- C#・Markdown の書き方を k14a/HoujinBangou と同じにして、2 つのリポジトリを行き来しても迷わないようにする。
+
+### 対応内容
+
+- [ ] `.markdownlint.json` と `.editorconfig` を HoujinBangou からコピーし、既存のソースを整形する（PR #6、レビュー待ち）
+  - `.editorconfig` は HoujinBangou のものに、JaEntityName 固有の設定（csproj などの 2 スペース、テストでの CA1707 無効化）を足した
+  - C# は中括弧を行末に置く形、フィールドなどに `this.` を付ける形に変えた（`dotnet format`）。動作は変えていない
+  - Markdown は markdownlint-cli2 で指摘ゼロにした
+
 ## TODO: v0.2（異体字の統一・支店名の切り離し）（2026-12-17）
 
 ### 対応内容

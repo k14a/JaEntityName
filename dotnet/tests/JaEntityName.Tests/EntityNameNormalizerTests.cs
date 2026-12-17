@@ -1,16 +1,13 @@
 namespace JaEntityName.Tests;
 
-public class EntityNameNormalizerTests
-{
+public class EntityNameNormalizerTests {
     [Fact]
-    public void Normalize_Null_Throws()
-    {
+    public void Normalize_Null_Throws() {
         Assert.Throws<ArgumentNullException>(() => EntityNameNormalizer.Normalize(null!));
     }
 
     [Fact]
-    public void Normalize_KeepsOriginal()
-    {
+    public void Normalize_KeepsOriginal() {
         const string input = "ＡＢＣ　商事";
 
         var result = EntityNameNormalizer.Normalize(input);
@@ -19,8 +16,7 @@ public class EntityNameNormalizerTests
     }
 
     [Fact]
-    public void Normalize_EmptyString_ReturnsEmptyKey()
-    {
+    public void Normalize_EmptyString_ReturnsEmptyKey() {
         var result = EntityNameNormalizer.Normalize(string.Empty);
 
         Assert.Equal(string.Empty, result.Key);

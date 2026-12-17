@@ -3,8 +3,7 @@ using System.Text;
 namespace JaEntityName;
 
 /// <summary>企業名を比較用キーに正規化する入口。</summary>
-public static class EntityNameNormalizer
-{
+public static class EntityNameNormalizer {
     /// <summary>企業名を正規化する。</summary>
     /// <param name="name">企業名。</param>
     /// <returns>正規化の結果。</returns>
@@ -13,8 +12,7 @@ public static class EntityNameNormalizer
     /// 比較キー用のカナ統一（<see cref="EntityName.Key"/> にだけ適用）を行う。
     /// 支店名の切り離し、異体字の統一は今後の段階で追加する。
     /// </remarks>
-    public static EntityName Normalize(string name)
-    {
+    public static EntityName Normalize(string name) {
         ArgumentNullException.ThrowIfNull(name);
         EnsureNormalizationAvailable();
 
@@ -37,10 +35,8 @@ public static class EntityNameNormalizer
     private static readonly bool NormalizationAvailable =
         "\uFF21".Normalize(NormalizationForm.FormKC) == "A";
 
-    private static void EnsureNormalizationAvailable()
-    {
-        if (!NormalizationAvailable)
-        {
+    private static void EnsureNormalizationAvailable() {
+        if (!NormalizationAvailable) {
             throw new PlatformNotSupportedException(
                 "Unicode NFKC normalization is not available. " +
                 "JaEntityName requires ICU; disable InvariantGlobalization (DOTNET_SYSTEM_GLOBALIZATION_INVARIANT).");
@@ -49,13 +45,10 @@ public static class EntityNameNormalizer
 
     // \s や char.IsWhiteSpace は言語間で範囲がずれるため、対象を明示する。
     // NFKC 後は全角スペース（U+3000）も U+0020 になる。
-    private static string RemoveWhitespace(string text)
-    {
+    private static string RemoveWhitespace(string text) {
         var sb = new StringBuilder(text.Length);
-        foreach (var c in text)
-        {
-            if (c is ' ' or '\t' or '\n' or '\r' or '\f' or '\v' or '\u00A0' or '\u3000')
-            {
+        foreach (var c in text) {
+            if (c is ' ' or '\t' or '\n' or '\r' or '\f' or '\v' or '\u00A0' or '\u3000') {
                 continue;
             }
 

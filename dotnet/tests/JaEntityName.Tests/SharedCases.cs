@@ -11,32 +11,27 @@ internal sealed record SharedCase(
     string? Note);
 
 /// <summary>tests/fixtures/cases.json を読み込む。</summary>
-internal static class SharedCases
-{
+internal static class SharedCases {
     private static readonly Lazy<IReadOnlyDictionary<string, SharedCase>> Cases = new(Load);
 
     public static IReadOnlyDictionary<string, SharedCase> All => Cases.Value;
 
-    public static TheoryData<string> Ids()
-    {
+    public static TheoryData<string> Ids() {
         var data = new TheoryData<string>();
-        foreach (var id in All.Keys.Order(StringComparer.Ordinal))
-        {
+        foreach (var id in All.Keys.Order(StringComparer.Ordinal)) {
             data.Add(id);
         }
 
         return data;
     }
 
-    private static Dictionary<string, SharedCase> Load()
-    {
+    private static Dictionary<string, SharedCase> Load() {
         var path = Path.Combine(AppContext.BaseDirectory, "fixtures", "cases.json");
         using var stream = File.OpenRead(path);
         using var doc = JsonDocument.Parse(stream);
 
         var result = new Dictionary<string, SharedCase>(StringComparer.Ordinal);
-        foreach (var item in doc.RootElement.GetProperty("cases").EnumerateArray())
-        {
+        foreach (var item in doc.RootElement.GetProperty("cases").EnumerateArray()) {
             var c = new SharedCase(
                 Id: item.GetProperty("id").GetString()!,
                 Input: item.GetProperty("input").GetString()!,
@@ -44,8 +39,7 @@ internal static class SharedCases
                 Skip: item.TryGetProperty("skip", out var skip) ? skip.GetString() : null,
                 Note: item.TryGetProperty("note", out var note) ? note.GetString() : null);
 
-            if (!result.TryAdd(c.Id, c))
-            {
+            if (!result.TryAdd(c.Id, c)) {
                 throw new InvalidOperationException($"Duplicate case id '{c.Id}' in cases.json.");
             }
         }
