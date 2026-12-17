@@ -8,14 +8,14 @@
     "先頭で見つからなければ、末尾について同じように最長のものを探し、見つかれば position は suffix とする。",
     "取り除いた残り（本体）が空になる場合は取り出さない（position は none、本体は入力のまま）。",
     "取り出すのは先頭か末尾の1つだけ。途中にある表記や、2つ目の法人格は扱わない。",
-    "比較はコードポイント単位の完全一致（大文字・小文字の区別あり）。",
+    "比較はコードポイント単位の完全一致。ただし ASCII の英字（A-Z と a-z）だけは大文字・小文字を区別しない（CO.,LTD. と Co.,Ltd. は同じ）。表記の重複もこの比較で判定する。",
     "zengin は全銀形式（銀行振込の口座名義）の法人略語。各略語 a について、a) と (a と (a) の3つを別表記に加える（先頭は a)、末尾は (a、途中は (a) を使う決まりだが、取り違えた表記も受け付ける）。略語はカナ（NFKC 後の全角カタカナ）で書き、全銀形式で使えない小書きの表記（シャ など）も受け付ける場合は両方を書く。",
     "全銀形式の略語には複数の法人格をまとめたものがある（イ は医療法人・医療法人社団・医療法人財団、シヤ は一般社団法人・公益社団法人、ザイ は一般財団法人・公益財団法人、ダイ は国立大学法人・公立大学法人）。これらは括りとなる法人格に対応づける。"
   ],
   "types": [
-    {"name": "株式会社", "aliases": ["(株)"], "zengin": ["カ"], "group": "company"},
-    {"name": "有限会社", "aliases": ["(有)"], "zengin": ["ユ"], "group": "company"},
-    {"name": "合同会社", "aliases": ["(同)"], "zengin": ["ド"], "group": "company"},
+    {"name": "株式会社", "aliases": ["(株)", "K.K.", "KabushikiKaisha"], "zengin": ["カ"], "group": "company"},
+    {"name": "有限会社", "aliases": ["(有)", "Y.K.", "YugenKaisha"], "zengin": ["ユ"], "group": "company"},
+    {"name": "合同会社", "aliases": ["(同)", "G.K.", "GodoKaisha", "LLC", "L.L.C."], "zengin": ["ド"], "group": "company"},
     {"name": "合名会社", "aliases": ["(名)"], "zengin": ["メ"], "group": "company"},
     {"name": "合資会社", "aliases": ["(資)"], "zengin": ["シ"], "group": "company"},
     {"name": "相互会社", "aliases": [], "zengin": ["ソ"], "group": "company"},
@@ -56,6 +56,11 @@
     {"name": "土地家屋調査士法人", "aliases": [], "group": "professional"},
 
     {"name": "農事組合法人", "aliases": [], "zengin": ["ノウ"], "group": "other"},
-    {"name": "管理組合法人", "aliases": [], "zengin": ["カンリ"], "group": "other"}
+    {"name": "管理組合法人", "aliases": [], "zengin": ["カンリ"], "group": "other"},
+
+    {"name": "Co.,Ltd.", "aliases": ["Co.,Ltd", "Co.Ltd.", "Co.Ltd", "Co.,Limited", "Company,Limited", "CompanyLimited"], "group": "english"},
+    {"name": "Ltd.", "aliases": [], "group": "english"},
+    {"name": "Inc.", "aliases": [], "group": "english"},
+    {"name": "Corporation", "aliases": ["Corp."], "group": "english"}
   ]
 }

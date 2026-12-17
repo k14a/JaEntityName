@@ -30,7 +30,7 @@ internal sealed class CorporateTypeDictionary {
     private CorporateTypeDictionary((string Notation, string Name)[] entries) {
         this._entries = entries
             .OrderByDescending(e => e.Notation.Length)
-            .ThenBy(e => e.Notation, StringComparer.Ordinal)
+            .ThenBy(e => ToAsciiLower(e.Notation), StringComparer.Ordinal)
             .ToArray();
     }
 
@@ -41,6 +41,7 @@ internal sealed class CorporateTypeDictionary {
         using var doc = JsonDocument.Parse(json);
 
         var entries = new List<(string, string)>();
+        // ASCII の英字だけ大文字・小文字を区別せずに重複を判定する
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var type in doc.RootElement.GetProperty("types").EnumerateArray()) {
             var name = type.GetProperty("name").GetString();
@@ -76,7 +77,7 @@ internal sealed class CorporateTypeDictionary {
         return new CorporateTypeDictionary(entries.ToArray());
 
         void Add(string notation, string name) {
-            if (!seen.Add(notation)) {
+            if (!seen.Add(ToAsciiLower(notation))) {
                 throw new InvalidOperationException($"corporate-types.json: 表記 '{notation}' が重複しています。");
             }
 
@@ -91,10 +92,10 @@ internal sealed class CorporateTypeDictionary {
     public CorporateTypeMatch Extract(string text) {
         ArgumentNullException.ThrowIfNull(text);
 
-        // 表記はどれも完全なコードポイント列なので、序数比較の前方・後方一致で
+        // 表記はどれも完全なコードポイント列なので、前方・後方一致で
         // サロゲートペアの途中で切れることはない。
         foreach (var (notation, name) in this._entries) {
-            if (text.StartsWith(notation, StringComparison.Ordinal)) {
+            if (notation.Length <= text.Length && AsciiCaseInsensitiveEquals(text, 0, notation)) {
                 return text.Length == notation.Length
                     ? None(text)
                     : new CorporateTypeMatch(name, CorporateTypePosition.Prefix, text[notation.Length..]);
@@ -102,7 +103,7 @@ internal sealed class CorporateTypeDictionary {
         }
 
         foreach (var (notation, name) in this._entries) {
-            if (text.EndsWith(notation, StringComparison.Ordinal)) {
+            if (notation.Length <= text.Length && AsciiCaseInsensitiveEquals(text, text.Length - notation.Length, notation)) {
                 // 先頭で見つからなかったので、ここで残りが空になることはない
                 return new CorporateTypeMatch(name, CorporateTypePosition.Suffix, text[..^notation.Length]);
             }
@@ -110,6 +111,26 @@ internal sealed class CorporateTypeDictionary {
 
         return None(text);
     }
+
+    // 比較はコードポイント単位の完全一致。ただし ASCII の英字だけは大文字・小文字を区別しない。
+    // char.ToLowerInvariant などはカルチャや Unicode の版で範囲が変わりうるため、A-Z に限って自前で畳む。
+    private static bool AsciiCaseInsensitiveEquals(string text, int start, string notation) {
+        for (var i = 0; i < notation.Length; i++) {
+            if (ToAsciiLower(text[start + i]) != ToAsciiLower(notation[i])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static char ToAsciiLower(char c) => c is >= 'A' and <= 'Z' ? (char)(c + ('a' - 'A')) : c;
+
+    private static string ToAsciiLower(string s) => string.Create(s.Length, s, static (span, source) => {
+        for (var i = 0; i < source.Length; i++) {
+            span[i] = ToAsciiLower(source[i]);
+        }
+    });
 
     private static CorporateTypeMatch None(string text) =>
         new(null, CorporateTypePosition.None, text);

@@ -877,6 +877,227 @@
       },
       "tags": ["corporate-type"],
       "note": "国立研究開発法人"
+    },
+    {
+      "id": "corp-044",
+      "input": "Yamada Shoji Co., Ltd.",
+      "expected": {
+        "key": "YamadaShoji",
+        "coreName": "YamadaShoji",
+        "corporateType": "Co.,Ltd.",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "空白を除いた Co.,Ltd. を末尾から取り出す"
+    },
+    {
+      "id": "corp-045",
+      "input": "YAMADA SHOJI CO.,LTD.",
+      "expected": {
+        "coreName": "YAMADASHOJI",
+        "corporateType": "Co.,Ltd.",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "ASCII の英字は大文字・小文字を区別しない"
+    },
+    {
+      "id": "corp-046",
+      "input": "Ｙａｍａｄａ　Ｃｏ．，Ｌｔｄ．",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "Co.,Ltd.",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "全角の英字・記号も NFKC で同じ形になる"
+    },
+    {
+      "id": "corp-047",
+      "input": "Yamada Co., Ltd",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "Co.,Ltd.",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "末尾のピリオドなし"
+    },
+    {
+      "id": "corp-048",
+      "input": "Yamada Co. Ltd.",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "Co.,Ltd.",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "カンマなし"
+    },
+    {
+      "id": "corp-049",
+      "input": "Yamada Inc.",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "Inc.",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "Inc."
+    },
+    {
+      "id": "corp-050",
+      "input": "Yamada Corporation",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "Corporation",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "Corporation"
+    },
+    {
+      "id": "corp-051",
+      "input": "Yamada Corp.",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "Corporation",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "Corp. は Corporation の別表記"
+    },
+    {
+      "id": "corp-052",
+      "input": "Yamada Ltd.",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "Ltd.",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "Ltd."
+    },
+    {
+      "id": "corp-053",
+      "input": "Yamada K.K.",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "株式会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "K.K. は株式会社"
+    },
+    {
+      "id": "corp-054",
+      "input": "Kabushiki Kaisha Yamada",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "Kabushiki Kaisha は株式会社（先頭）"
+    },
+    {
+      "id": "corp-055",
+      "input": "Yamada LLC",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "合同会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "LLC は合同会社"
+    },
+    {
+      "id": "corp-056",
+      "input": "Yamada G.K.",
+      "expected": {
+        "coreName": "Yamada",
+        "corporateType": "合同会社",
+        "position": "suffix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "G.K. は合同会社"
+    },
+    {
+      "id": "corp-057",
+      "input": "Zinc",
+      "expected": {
+        "coreName": "Zinc",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "ピリオドのない Inc は取り出さない"
+    },
+    {
+      "id": "corp-058",
+      "input": "Unlimited",
+      "expected": {
+        "coreName": "Unlimited",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "Limited は語の末尾と区別できないので取り出さない"
+    },
+    {
+      "id": "corp-059",
+      "input": "株式会社ABC Inc.",
+      "expected": {
+        "coreName": "ABCInc.",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type", "english"],
+      "note": "取り出すのは先頭か末尾の1つだけ。先頭を優先する"
+    },
+    {
+      "id": "corp-060",
+      "input": "npo法人山田の会",
+      "expected": {
+        "coreName": "山田の会",
+        "corporateType": "特定非営利活動法人",
+        "position": "prefix"
+      },
+      "tags": ["corporate-type"],
+      "note": "NPO法人 も英字の大文字・小文字を区別しない"
+    },
+    {
+      "id": "corp-061",
+      "input": "東京都家具事業協同組合",
+      "expected": {
+        "coreName": "東京都家具事業協同組合",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type"],
+      "note": "協同組合系は法人格として取り出さない（名前の一部）"
+    },
+    {
+      "id": "corp-062",
+      "input": "大島農業協同組合",
+      "expected": {
+        "coreName": "大島農業協同組合",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type"],
+      "note": "取り出すと 大島漁業協同組合 と同じキーになるため取り出さない"
+    },
+    {
+      "id": "corp-063",
+      "input": "山田信用金庫",
+      "expected": {
+        "coreName": "山田信用金庫",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["corporate-type"],
+      "note": "信用金庫も取り出さない"
     }
   ]
 }
