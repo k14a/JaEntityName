@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "id": "basic-001",
+      "input": "ＡＢＣ　商事",
+      "expected": {
+        "key": "ABC商事",
+        "coreName": "ABC商事",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["nfkc", "whitespace"],
+      "note": "全角英字は NFKC で半角に、全角スペースは除去"
+    }
+  ]
+}
