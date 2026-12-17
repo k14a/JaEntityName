@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "description": "法人格の辞書。NFKC 正規化と空白の除去をした後の企業名から、先頭または末尾の法人格を最長一致で取り出す。",
+  "semantics": [
+    "照合する文字列は、各 type の name と aliases（以下まとめて「表記」）。表記は NFKC 正規化と空白の除去をした後の形で書く（例：㈱ や（株）は NFKC で (株) になるので (株) と書く。㍿ は NFKC で 株式会社 になる）。",
+    "表記はすべての type を通して重複しない。",
+    "まず先頭について、入力がその表記で始まるもののうち最長のものを探す。見つかれば position は prefix とし、入力からその表記を取り除いた残りを本体とする。",
+    "先頭で見つからなければ、末尾について同じように最長のものを探し、見つかれば position は suffix とする。",
+    "取り除いた残り（本体）が空になる場合は取り出さない（position は none、本体は入力のまま）。",
+    "取り出すのは先頭か末尾の1つだけ。途中にある表記や、2つ目の法人格は扱わない。",
+    "比較はコードポイント単位の完全一致（大文字・小文字の区別あり）。"
+  ],
+  "types": [
+    {"name": "株式会社", "aliases": ["(株)"], "group": "company"},
+    {"name": "有限会社", "aliases": ["(有)"], "group": "company"},
+    {"name": "合同会社", "aliases": ["(同)"], "group": "company"},
+    {"name": "合名会社", "aliases": ["(名)"], "group": "company"},
+    {"name": "合資会社", "aliases": ["(資)"], "group": "company"},
+    {"name": "相互会社", "aliases": [], "group": "company"},
+
+    {"name": "一般社団法人", "aliases": ["(一社)"], "group": "association-foundation"},
+    {"name": "一般財団法人", "aliases": ["(一財)"], "group": "association-foundation"},
+    {"name": "公益社団法人", "aliases": ["(公社)"], "group": "association-foundation"},
+    {"name": "公益財団法人", "aliases": ["(公財)"], "group": "association-foundation"},
+    {"name": "社団法人", "aliases": ["(社)"], "group": "association-foundation"},
+    {"name": "財団法人", "aliases": ["(財)"], "group": "association-foundation"},
+    {"name": "特定非営利活動法人", "aliases": ["(特非)", "NPO法人"], "group": "association-foundation"},
+
+    {"name": "医療法人社団", "aliases": ["(医社)"], "group": "medical-welfare"},
+    {"name": "医療法人財団", "aliases": ["(医財)"], "group": "medical-welfare"},
+    {"name": "医療法人", "aliases": ["(医)"], "group": "medical-welfare"},
+    {"name": "社会医療法人", "aliases": [], "group": "medical-welfare"},
+    {"name": "社会福祉法人", "aliases": ["(福)"], "group": "medical-welfare"},
+
+    {"name": "学校法人", "aliases": ["(学)"], "group": "education-religion"},
+    {"name": "宗教法人", "aliases": ["(宗)"], "group": "education-religion"},
+    {"name": "国立大学法人", "aliases": [], "group": "education-religion"},
+
+    {"name": "独立行政法人", "aliases": ["(独)"], "group": "public"},
+    {"name": "地方独立行政法人", "aliases": [], "group": "public"},
+
+    {"name": "弁護士法人", "aliases": [], "group": "professional"},
+    {"name": "税理士法人", "aliases": [], "group": "professional"},
+    {"name": "監査法人", "aliases": [], "group": "professional"},
+    {"name": "有限責任監査法人", "aliases": [], "group": "professional"},
+    {"name": "司法書士法人", "aliases": [], "group": "professional"},
+    {"name": "行政書士法人", "aliases": [], "group": "professional"},
+    {"name": "社会保険労務士法人", "aliases": [], "group": "professional"},
+    {"name": "弁理士法人", "aliases": [], "group": "professional"},
+    {"name": "特許業務法人", "aliases": [], "group": "professional"},
+    {"name": "土地家屋調査士法人", "aliases": [], "group": "professional"},
+
+    {"name": "農事組合法人", "aliases": [], "group": "other"},
+    {"name": "管理組合法人", "aliases": [], "group": "other"}
+  ]
+}
