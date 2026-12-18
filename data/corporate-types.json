@@ -11,6 +11,10 @@
     "取り出すのは先頭か末尾の1つだけ。途中にある表記や、2つ目の法人格は扱わない。",
     "比較はコードポイント単位の完全一致。ただし ASCII の英字（A-Z と a-z）だけは大文字・小文字を区別しない（CO.,LTD. と Co.,Ltd. は同じ）。表記の重複もこの比較で判定する。",
     "zengin は全銀形式（銀行振込の口座名義）の法人略語。各略語 a について、a) と (a と (a) の3つを別表記に加える（先頭は a)、末尾は (a、途中は (a) を使う決まりだが、取り違えた表記も受け付ける）。略語はカナ（NFKC 後の全角カタカナ）で書き、全銀形式で使えない小書きの表記（シャ など）も受け付ける場合は両方を書く。",
+    "position が suffix の type の表記は末尾でだけ探す（先頭では探さない）。省略時は any（先頭と末尾の両方）。外国会社の表記（group が foreign）は suffix にする（Limited Brands のような名前の先頭の語を取り出さないため）。",
+    "wordBoundary が true の type の表記は、本体との境目で語が切れているときだけ一致とする。境目の両側（本体の側の最後の文字と表記の最初の文字、先頭なら逆）がどちらも ASCII の英数字（A-Z・a-z・0-9）で、元の名前でその間に空白がなかったときは、語の途中とみなして一致としない（Unlimited の Limited、Zinc の Inc）。カタカナは語を続けて書くのがふつう（ジャパンリミテッド）なので切れ目を求めない。空白の有無は空白を除く前の名前で見る。省略時は false。",
+    "同じ name の type を複数書いてよい（規則の違う表記を分けて書くため。例：Ltd. の英語表記と、wordBoundary を付けた外国会社の Limited）。name は最初の type でだけ表記に加え、その type の position・wordBoundary で探す。表記の重複の禁止は type をまたいで変わらない。",
+    "取り出した後、本体の法人格の側の端にある区切り（中黒 ・ とカンマ ,）を本体から除く（ABC,Inc. → ABC、エービーシー・インク → エービーシー）。除くと本体が空になる場合は除かない。",
     "全銀形式の略語には複数の法人格をまとめたものがある（イ は医療法人・医療法人社団・医療法人財団、シヤ は一般社団法人・公益社団法人、ザイ は一般財団法人・公益財団法人、ダイ は国立大学法人・公立大学法人）。これらは括りとなる法人格に対応づける。"
   ],
   "types": [
@@ -73,6 +77,39 @@
     {"name": "Co.,Ltd.", "aliases": ["Co.,Ltd", "Co.Ltd.", "Co.Ltd", "Co.,Limited", "Company,Limited", "CompanyLimited"], "group": "english"},
     {"name": "Ltd.", "aliases": [], "group": "english"},
     {"name": "Inc.", "aliases": [], "group": "english"},
-    {"name": "Corporation", "aliases": ["Corp."], "group": "english"}
+    {"name": "Corporation", "aliases": ["Corp."], "group": "english"},
+
+    {"name": "Co.,Ltd.", "aliases": ["Co.,Ltd.,", "Co,Ltd", "Co,Ltd.", "CoLtd", "CoLtd.", "Co.Limited", "CoLimited", "Co.,Limited.", "CompanyLtd", "CompanyLtd.", "Company,Ltd.", "カンパニーリミテッド", "カンパニー・リミテッド", "カンパニーリミテド", "カンパニー・リミテド"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "Ltd.", "aliases": ["Ltd", "Limited", "Limited.", "Ltd.,", "リミテッド", "リミテド"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "Inc.", "aliases": ["Inc", "Inc.,", "Incorporated", "インク", "インコーポレーテッド", "インコーポレイテッド", "インコーポレイティッド", "インコーポレーティッド"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "Corporation", "aliases": ["Corp", "コーポレーション", "コーポレイション"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "合同会社", "aliases": ["エルエルシー", "エル・エル・シー", "L.L.C", "LimitedLiabilityCompany"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "LLP", "aliases": ["L.L.P.", "L.L.P", "LimitedLiabilityPartnership", "エルエルピー", "エル・エル・ピー"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "L.P.", "aliases": ["LP", "LimitedPartnership"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "PLC", "aliases": ["P.L.C.", "PublicLimitedCompany"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "Pte.Ltd.", "aliases": ["Pte.Ltd", "PteLtd", "PteLtd.", "Pte.Limited", "PteLimited", "ピーティーイー・リミテッド", "ピーティーイーリミテッド"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "Pvt.Ltd.", "aliases": ["Pvt.Ltd", "PvtLtd", "PvtLtd.", "Pvt.Limited", "PvtLimited", "PrivateLimited", "PrivateLtd", "PrivateLtd.", "プライベートリミテッド", "プライベート・リミテッド", "プライベートリミテド", "プライベート・リミテド", "プライベトリミテド"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "Pty.Ltd.", "aliases": ["Pty.Ltd", "PtyLtd", "PtyLtd.", "Pty.Limited", "PtyLimited", "ProprietaryLimited", "ピーティーワイリミテッド", "ピーティーワイ・リミテッド"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "Sdn.Bhd.", "aliases": ["Sdn.Bhd", "SdnBhd", "SdnBhd.", "SendirianBerhad"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "GmbH", "aliases": ["ゲーエムベーハー"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "AG", "aliases": ["A.G."], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "S.A.", "aliases": ["S.A"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "S.A.S.", "aliases": ["S.A.S", "SAS"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "S.A.R.L.", "aliases": ["SARL", "S.A.R.L", "S.àr.l.", "S.àr.l"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "S.p.A.", "aliases": ["SpA", "S.p.A"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "S.r.l.", "aliases": ["Srl", "S.r.l"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "B.V.", "aliases": ["BV", "B.V"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "N.V.", "aliases": ["NV", "N.V"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "A/S", "aliases": ["ApS"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "AS", "aliases": [], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "AB", "aliases": [], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "Oy", "aliases": ["Oyj"], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "SA", "aliases": [], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+    {"name": "SLP", "aliases": [], "position": "suffix", "wordBoundary": true, "group": "foreign"},
+
+    {"name": "有限公司", "aliases": ["有限責任公司", "有限责任公司"], "position": "suffix", "group": "foreign"},
+    {"name": "股份有限公司", "aliases": ["股分有限公司"], "position": "suffix", "group": "foreign"},
+    {"name": "有限公司", "aliases": ["YouXianGongSi", "YouXianZeRenGongSi"], "position": "suffix", "group": "foreign"},
+    {"name": "股份有限公司", "aliases": ["GuFenYouXianGongSi"], "position": "suffix", "group": "foreign"}
   ]
 }

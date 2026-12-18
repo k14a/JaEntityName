@@ -57,4 +57,61 @@ public class CorporateTypeDictionaryTests {
 
         Assert.Throws<InvalidOperationException>(() => CorporateTypeDictionary.Load(stream));
     }
+
+    [Fact]
+    public void Load_SameNameInTwoTypes_IsAllowed() {
+        // 規則の違う表記を分けて書くため、同じ name の type を複数書いてよい（name は最初の type の表記になる）
+        const string json = """
+            {"types": [
+              {"name": "Ltd.", "aliases": []},
+              {"name": "Ltd.", "aliases": ["Limited"], "position": "suffix", "wordBoundary": true}
+            ]}
+            """;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+
+        var dictionary = CorporateTypeDictionary.Load(stream);
+
+        Assert.Equal(2, dictionary.Entries.Count);
+    }
+
+    [Fact]
+    public void Load_UnknownPosition_Throws() {
+        const string json = """
+            {"types": [{"name": "Ltd.", "aliases": [], "position": "middle"}]}
+            """;
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+
+        Assert.Throws<InvalidOperationException>(() => CorporateTypeDictionary.Load(stream));
+    }
+
+    [Theory]
+    [InlineData("YamadaLimited", new[] { 6 }, "Ltd.", "Yamada")]
+    [InlineData("YamadaLimited", new int[0], null, "YamadaLimited")]
+    [InlineData("山田Limited", new int[0], "Ltd.", "山田")]
+    [InlineData("Yamada.Limited", new int[0], "Ltd.", "Yamada.")]
+    public void Extract_WordBoundary_UsesWordBreaks(string text, int[] breaks, string? type, string core) {
+        var wordBreaks = new bool[text.Length + 1];
+        foreach (var b in breaks) {
+            wordBreaks[b] = true;
+        }
+
+        var match = CorporateTypeDictionary.Default.Extract(text, wordBreaks);
+
+        Assert.Equal(type, match.CorporateType);
+        Assert.Equal(core, match.CoreName);
+    }
+
+    [Fact]
+    public void Extract_WordBreaksOfWrongLength_Throws() {
+        Assert.Throws<ArgumentException>(() => CorporateTypeDictionary.Default.Extract("Yamada", new bool[3]));
+    }
+
+    [Fact]
+    public void Extract_SeparatorOnly_IsNotTrimmedToEmpty() {
+        // 本体が区切りだけなら除かない（空の本体にしない）
+        var match = CorporateTypeDictionary.Default.Extract("・株式会社");
+
+        Assert.Equal("株式会社", match.CorporateType);
+        Assert.Equal("・", match.CoreName);
+    }
 }
