@@ -5,7 +5,22 @@
 
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
-> 開発中です（v0.1 に向けて作業中）。現状は NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、カナの統一を行います。
+> v0.1 は NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、カナの統一を行います（C# 版のみ）。
+> 支店名の切り離しと異体字の統一は v0.2 で追加する予定です。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
+
+## インストール（C#）
+
+NuGet.org には公開していません。[GitHub Release](https://github.com/k14a/JaEntityName/releases) に添付した `JaEntityName.<バージョン>.nupkg` を使います。
+
+1. Release から `.nupkg`（デバッグ用に `.snupkg` も）をダウンロードし、手元のフォルダ（例：`~/nuget-local`）に置く
+2. 使う側のプロジェクトで、そのフォルダをパッケージソースに加えて参照する
+
+```sh
+dotnet nuget add source ~/nuget-local --name local
+dotnet add package JaEntityName --version 0.1.0
+```
+
+対象は .NET 8 と .NET 10 です。
 
 ## 使い方（C#）
 
@@ -69,6 +84,12 @@ dotnet test --solution dotnet/JaEntityName.slnx
 ```
 
 テストは net8.0 と net10.0 の両方で走ります（ローカルでは .NET 8 ランタイムも必要です）。
+
+### リリース
+
+1. `dotnet/src/JaEntityName/JaEntityName.csproj` の `Version` と `CHANGELOG.md` を更新し、develop から main にマージする
+2. main に `v<バージョン>` のタグ（例：`v0.1.0`）を付けて push する
+3. GitHub Actions（`.github/workflows/release.yml`）がテストとパックを行い、`.nupkg` と `.snupkg` を添付した Release を作る。タグと `Version` が違うと失敗する
 
 ## ロードマップ
 

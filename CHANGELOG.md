@@ -1,0 +1,31 @@
+# 変更履歴
+
+書式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に、バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
+1.0 になるまでは、マイナーバージョンが上がるときに比較用キーの値が変わることがあります。
+
+## [未リリース]
+
+## [0.1.0] - 2026-12-21
+
+最初のリリース（C# 版、net8.0 / net10.0）。
+
+### 追加
+
+- `EntityNameNormalizer.Normalize` で企業名を `EntityName`（`Original`・`Key`・`CoreName`・`CorporateType`・`Position`・`BranchName`）に正規化する
+- NFKC 正規化と空白の除去。単独の濁点・半濁点（`ハ゛ス`）は前のかなと結合する
+- 記号の異体（ハイフン類・中黒類・引用符・括弧類など）の統一。ルールは `data/symbol-rules.json`
+- 法人格の取り出し（先頭、なければ末尾の最長一致）。辞書は `data/corporate-types.json`
+  - `㈱`・`(株)`・`【株】` などの略記、全銀形式の略語（`カ)`・`(カ` など）、英語表記（`K.K.`・`LLC`・`Co.,Ltd.` など）
+  - 外国会社の表記（`Limited`・`GmbH`・`有限公司`・`リミテッド` など）は末尾でだけ探す
+  - 協同組合系は取り出さず、名前の一部として残す
+- 比較用キーのカナ統一（ヴ系、ヂ→ジ・ヅ→ズ、小書き→大書き、ヰ・ヱ、長音の除去）。ルールは `data/kana-rules.json`
+- オプション `EntityNameOptions`：`RemoveSymbols`（既定 `true`）、`RemoveProlongedSoundMarks`（既定 `true`）、`HiraganaToKatakana`（既定 `false`）
+
+### 未対応（v0.2 以降）
+
+- 支店・営業所などの切り離し（`BranchName` は常に `null`）と、名前の途中にある法人格（`山田(株)東京支店`）
+- 異体字の統一（`髙`→`高` など）
+- Python 版
+
+[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/k14a/JaEntityName/releases/tag/v0.1.0
