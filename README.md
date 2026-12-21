@@ -1,1 +1,102 @@
 # JaEntityName
+
+日本の企業名・法人名を、照合や名寄せのための比較用キーに正規化するライブラリです。
+住所正規化ライブラリ JaAddress の姉妹編で、住所で候補を絞り込んだ後の企業名比較に使うことを想定しています。
+
+範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
+
+> v0.1 は NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、カナの統一を行います（C# 版のみ）。
+> 支店名の切り離しと異体字の統一は v0.2 で追加する予定です。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
+
+## インストール（C#）
+
+NuGet.org には公開していません。[GitHub Release](https://github.com/k14a/JaEntityName/releases) に添付した `JaEntityName.<バージョン>.nupkg` を使います。
+
+1. Release から `.nupkg`（デバッグ用に `.snupkg` も）をダウンロードし、手元のフォルダ（例：`~/nuget-local`）に置く
+2. 使う側のプロジェクトで、そのフォルダをパッケージソースに加えて参照する
+
+```sh
+dotnet nuget add source ~/nuget-local --name local
+dotnet add package JaEntityName --version 0.1.0
+```
+
+対象は .NET 8 と .NET 10 です。
+
+## 使い方（C#）
+
+```csharp
+using JaEntityName;
+
+var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シー");
+// result.Key           == "エビシ"（記号と長音を除いた比較用キー）
+// result.CoreName      == "エー・ビー・シー"
+// result.CorporateType == "株式会社"
+// result.Position      == CorporateTypePosition.Prefix
+```
+
+`EntityName` の各フィールド：
+
+| フィールド | 内容 |
+| --- | --- |
+| `Original` | 入力そのまま |
+| `Key` | 比較用キー |
+| `CoreName` | 法人格・支店名などを除いた本体。記号の異体（ハイフン・中黒・括弧など）は揃えるが、消さない |
+| `CorporateType` | 正規形の法人格（なければ `null`） |
+| `Position` | 法人格の位置（`None` / `Prefix` / `Suffix`） |
+| `BranchName` | 支店・営業所など（なければ `null`） |
+
+### オプション
+
+既定値はおすすめの設定です。こだわりたい部分だけ `EntityNameOptions` で変えてください。どれも `Key` にだけ効き、`CoreName` は変えません。
+
+| オプション | 既定（おすすめ） | 内容 |
+| --- | --- | --- |
+| `RemoveSymbols` | `true` | 記号（`&` `'` `,` `‐` `.` `・` `(` `)` など）を `Key` から除く。`A・B`・`A&B`・`AB` が同じキーになる |
+| `RemoveProlongedSoundMarks` | `true` | 長音記号 `ー` と、かなの後の長音の代わりの記号を除く。`マサール` と `マサル` が同じキーになる |
+| `HiraganaToKatakana` | `false` | ひらがなをカタカナに揃える。`みずほ` と `ミズホ` が同じキーになる |
+
+```csharp
+var options = new EntityNameOptions { RemoveSymbols = false };
+var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シー", options);
+// result.Key == "エ・ビ・シ"
+```
+
+`Key` には法人格を含めません。別の法人を区別したいときは `CorporateType` も合わせて比べてください（株式会社山田 と 有限会社山田 は同じ `Key` になります）。
+
+Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な環境では `PlatformNotSupportedException` を投げます。
+
+## 構成
+
+```text
+data/              両言語で共有する正規化ルールの JSON
+tests/fixtures/    両言語で共有するテストケース（cases.json）
+dotnet/            C# 版（net8.0 / net10.0）
+python/            Python 版（予定）
+```
+
+## 開発
+
+.NET 10 SDK が必要です。
+
+```sh
+dotnet build dotnet/JaEntityName.slnx
+dotnet test --solution dotnet/JaEntityName.slnx
+```
+
+テストは net8.0 と net10.0 の両方で走ります（ローカルでは .NET 8 ランタイムも必要です）。
+
+### リリース
+
+1. `dotnet/src/JaEntityName/JaEntityName.csproj` の `Version` と `CHANGELOG.md` を更新し、develop から main にマージする
+2. main に `v<バージョン>` のタグ（例：`v0.1.0`）を付けて push する
+3. GitHub Actions（`.github/workflows/release.yml`）がテストとパックを行い、`.nupkg` と `.snupkg` を添付した Release を作る。タグと `Version` が違うと失敗する
+
+## ロードマップ
+
+- v0.1：NFKC、法人格、カナの統一
+- v0.2：異体字、支店名の切り離し
+- v0.3 以降：別名辞書
+
+## ライセンス
+
+MIT

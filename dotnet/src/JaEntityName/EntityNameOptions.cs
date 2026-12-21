@@ -1,0 +1,33 @@
+namespace JaEntityName;
+
+/// <summary>正規化のオプション。</summary>
+public sealed record EntityNameOptions {
+    /// <summary>既定のオプション。</summary>
+    public static EntityNameOptions Default { get; } = new();
+
+    /// <summary>
+    /// 比較キーでひらがなをカタカナに揃えるか（例：みずほ と ミズホ を同じキーにする）。既定は <see langword="false"/>。
+    /// </summary>
+    /// <remarks><see cref="EntityName.Key"/> にだけ適用し、<see cref="EntityName.CoreName"/> は変えない。</remarks>
+    public bool HiraganaToKatakana { get; init; }
+
+    /// <summary>
+    /// 比較キーから長音記号（ー）と、かなの後の長音の代わりの記号（- や 〜 など）を除くか（例：マサール と マサル を同じキーにする）。
+    /// 既定は <see langword="true"/>。
+    /// </summary>
+    /// <remarks>
+    /// 表記揺れを吸収できる一方、同じ地域の別法人が同じキーになりやすい（国税庁の全件データで、同じ市区町村の別法人が
+    /// 長音の除去だけで同じキーになったのは約 8,000 件）。区別したい場合は <see langword="false"/> にする。
+    /// <see cref="EntityName.Key"/> にだけ適用し、<see cref="EntityName.CoreName"/> は変えない。
+    /// </remarks>
+    public bool RemoveProlongedSoundMarks { get; init; } = true;
+
+    /// <summary>
+    /// 比較キーから記号（&amp; ' , ‐ . ・ ( ) など）を除くか（例：A・B と A&amp;B と AB を同じキーにする）。既定は <see langword="true"/>。
+    /// </summary>
+    /// <remarks>
+    /// 記号の異体（ハイフン・中黒・括弧など）を揃える処理はこのオプションにかかわらず行い、<see cref="EntityName.CoreName"/> にも効く。
+    /// このオプションは <see cref="EntityName.Key"/> から記号を消すかだけを決める。対象は data/symbol-rules.json の remove。
+    /// </remarks>
+    public bool RemoveSymbols { get; init; } = true;
+}

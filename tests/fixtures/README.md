@@ -1,0 +1,46 @@
+# tests/fixtures/
+
+`cases.json` は C# 版（xUnit）と Python 版（pytest）が共通で読み込むテストケースです。
+
+## 形式
+
+```json
+{
+  "cases": [
+    {
+      "id": "corp-001",
+      "input": "㈱山田商店",
+      "expected": {
+        "key": "ヤマダショウテン",
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["corporate-type"],
+      "note": "囲み文字の㈱",
+      "skip": "未実装のため（任意）"
+    }
+  ]
+}
+```
+
+| フィールド | 必須 | 説明 |
+| --- | --- | --- |
+| `id` | ○ | 一意な ID。`<分類>-<連番>` の形（例：`corp-001`、`kana-012`）。 |
+| `input` | ○ | 正規化する文字列。 |
+| `expected` | ○ | 期待値。**書いたフィールドだけ比較し、省略したものは検証しません。** `null` を書くと「値がないこと」を検証します。 |
+| `expected.key` | | 比較用キー（`Key`）。 |
+| `expected.coreName` | | 法人格・支店名を除いた本体（`CoreName`）。 |
+| `expected.corporateType` | | 正規形の法人格（`CorporateType`）。なしは `null`。 |
+| `expected.position` | | `"none"`、`"prefix"`、`"suffix"` のいずれか。 |
+| `expected.branchName` | | 支店・営業所など（`BranchName`）。なしは `null`。 |
+| `options` | | 正規化のオプション。省略したものは既定の値です。知らないオプション名があると失敗します。 |
+| `options.hiraganaToKatakana` | | `true` で比較キーのひらがなをカタカナに揃えます（既定は `false`。C# は `EntityNameOptions.HiraganaToKatakana`）。 |
+| `options.removeProlongedSoundMarks` | | `false` で比較キーに長音記号を残します（既定は `true`。C# は `EntityNameOptions.RemoveProlongedSoundMarks`）。 |
+| `tags` | | 分類用のタグ。 |
+| `note` | | 補足。 |
+| `skip` | | 文字列があればその理由でスキップします（未実装の段階のケースを先に書いておく用途）。 |
+
+`expected` に知らないフィールドがあるとテストは失敗します（綴り間違いを見逃さないため）。
+`id` が重複していても失敗します。
