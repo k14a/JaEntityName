@@ -5,6 +5,10 @@
 
 ## [未リリース]
 
+### 追加
+
+- Python 版（`ja-entity-name`、import 名 `ja_entity_name`、Python 3.11 以降）。C# 版 v0.3.0 と同じルールで、同じ結果を返す
+
 ## [0.3.0] - 2026-12-24
 
 ### 追加
