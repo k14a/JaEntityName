@@ -6,7 +6,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>JaEntityName</PackageId>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Authors>k14a</Authors>
     <Copyright>Copyright (c) k14a</Copyright>
     <Description>日本の企業名・法人名を照合や名寄せのための比較用キーに正規化するライブラリ</Description>
@@ -38,6 +38,8 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />
+    <!-- ユーザー辞書をエディターで検証するための JSON スキーマ -->
+    <None Include="$(RepoRoot)/schemas/*.json" Pack="true" PackagePath="schemas/" Link="schemas/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

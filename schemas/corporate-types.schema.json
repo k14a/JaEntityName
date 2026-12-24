@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "JaEntityName 法人格の辞書",
+  "description": "組み込みの辞書（data/corporate-types.json）と、利用者の追加辞書（UserDictionary）に共通の形式。",
+  "type": "object",
+  "required": ["types"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "version": {"description": "形式の版。省略時は 1。", "const": 1},
+    "description": {"description": "説明。読み込みには使わない。", "type": "string"},
+    "semantics": {"description": "規則の説明。読み込みには使わない。", "type": "array", "items": {"type": "string"}},
+    "types": {
+      "description": "法人格の一覧。",
+      "type": "array",
+      "items": {"$ref": "#/definitions/type"}
+    }
+  },
+  "definitions": {
+    "type": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "正規形。CorporateType に入る値で、それ自体も表記として探す。",
+          "$ref": "#/definitions/notation"
+        },
+        "aliases": {
+          "description": "同じ法人格として扱う別表記。",
+          "type": "array",
+          "items": {"$ref": "#/definitions/notation"}
+        },
+        "zengin": {
+          "description": "全銀形式の略語。a と書くと a)・(a・(a) の 3 つを別表記に加える。",
+          "type": "array",
+          "items": {"$ref": "#/definitions/notation"}
+        },
+        "position": {
+          "description": "探す位置。any は先頭と末尾、suffix は末尾だけ。",
+          "enum": ["any", "suffix"],
+          "default": "any"
+        },
+        "wordBoundary": {
+          "description": "true なら、英数字どうしが空白なしで続くところ（Unlimited の Limited）では一致としない。",
+          "type": "boolean",
+          "default": false
+        },
+        "group": {
+          "description": "分類のための名前。読み込みには使わない。",
+          "type": "string"
+        }
+      }
+    },
+    "notation": {
+      "type": "string",
+      "pattern": "[^ \\t\\r\\n\\f\\u000b\\u00a0\\u3000]"
+    }
+  }
+}

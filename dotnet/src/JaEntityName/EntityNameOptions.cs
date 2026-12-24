@@ -41,4 +41,15 @@ public sealed record EntityNameOptions {
     /// <see cref="EntityName.Key"/> にだけ適用し、<see cref="EntityName.CoreName"/> は変えない。
     /// </remarks>
     public bool UnifyNameVariants { get; init; }
+
+    /// <summary>
+    /// 利用者が用意した法人格の辞書（独自の表記の追加と、組み込みの表記の除外）。
+    /// 既定は <see langword="null"/>（組み込みの辞書だけを使う）。
+    /// </summary>
+    /// <remarks>
+    /// ほかのオプションと違い、<see cref="EntityName.CorporateType"/>・<see cref="EntityName.Position"/>・<see cref="EntityName.CoreName"/>・
+    /// <see cref="EntityName.BranchName"/> にも効く。
+    /// 突き合わせる名前には、どちらも同じ辞書を使う。
+    /// </remarks>
+    public UserDictionary? UserDictionary { get; init; }
 }

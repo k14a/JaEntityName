@@ -40,6 +40,7 @@
 | `options.removeProlongedSoundMarks` | | `false` で比較キーに長音記号を残します（既定は `true`。C# は `EntityNameOptions.RemoveProlongedSoundMarks`）。 |
 | `options.removeSymbols` | | `false` で比較キーに記号を残します（既定は `true`。C# は `EntityNameOptions.RemoveSymbols`）。 |
 | `options.unifyNameVariants` | | `true` で比較キーの、使い分けられることのある異体字（嶋→島 など）も揃えます（既定は `false`。C# は `EntityNameOptions.UnifyNameVariants`）。 |
+| `options.userDictionary` | | ユーザー辞書（C# は `EntityNameOptions.UserDictionary`）。`include` は追加辞書の JSON そのもの、`exclude` は除外する表記の配列（除外リストの 1 行が 1 要素）です。どちらも省略できます。 |
 | `tags` | | 分類用のタグ。 |
 | `note` | | 補足。 |
 | `skip` | | 文字列があればその理由でスキップします（未実装の段階のケースを先に書いておく用途）。 |

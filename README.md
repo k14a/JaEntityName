@@ -6,7 +6,7 @@
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
 > NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、支店名の切り離し、カナと異体字の統一を行います（C# 版のみ）。
-> v0.2 で異体字の統一と支店名の切り離しを追加しました。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
+> v0.3 で、法人格の表記を利用者が足したり除外したりできるユーザー辞書を追加しました。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
 
 ## インストール（C#）
 
@@ -17,7 +17,7 @@ NuGet.org には公開していません。[GitHub Release](https://github.com/k
 
 ```sh
 dotnet nuget add source ~/nuget-local --name local
-dotnet add package JaEntityName --version 0.2.0
+dotnet add package JaEntityName --version 0.3.0
 ```
 
 対象は .NET 8 と .NET 10 です。
@@ -59,7 +59,7 @@ var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シ�
 
 ### オプション
 
-既定値はおすすめの設定です。こだわりたい部分だけ `EntityNameOptions` で変えてください。どれも `Key` にだけ効き、`CoreName` は変えません。
+既定値はおすすめの設定です。こだわりたい部分だけ `EntityNameOptions` で変えてください。次のオプションは `Key` にだけ効き、`CoreName` は変えません。
 
 | オプション | 既定（おすすめ） | 内容 |
 | --- | --- | --- |
@@ -76,6 +76,55 @@ var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シ�
 
 旧字体や字形の違い（`會`→`会`、`髙`→`高`、`﨑`→`崎`、`邊`→`辺` など）は、オプションにかかわらず `Key` で常に揃えます。対象の字は `data/variant-chars.json` にあります。
 
+### ユーザー辞書
+
+法人格の辞書に、〇〇委員会・△△協会 のような独自の表記を足したり、組み込みの表記を除外したりできます。
+
+追加辞書（例：`include.json`）は、組み込みの `data/corporate-types.json` と同じ形式の JSON です。
+
+```json
+{
+  "$schema": "./corporate-types.schema.json",
+  "types": [
+    {"name": "委員会", "position": "suffix"},
+    {"name": "協会", "aliases": ["(協)"], "position": "suffix"},
+    {"name": "株式会社", "aliases": ["カブシキガイシャ"]}
+  ]
+}
+```
+
+| プロパティ | 必須 | 内容 |
+| --- | --- | --- |
+| `name` | ○ | 正規形。`CorporateType` に入る値で、それ自体も探す。組み込みと同じ名前なら、その法人格に別表記を足す |
+| `aliases` | | 別表記 |
+| `position` | | `suffix` なら末尾だけ、`any`（既定）なら先頭と末尾を探す。`協会けんぽ` のように名前の先頭に来る語は `suffix` にする |
+| `wordBoundary` | | `true` なら英単語の途中（`Unlimited` の `Limited`）では一致としない。英字の表記ではおすすめ |
+| `zengin` | | 全銀形式の略語。`カ` と書くと `カ)`・`(カ`・`(カ)` を足す |
+
+除外リスト（例：`exclude.txt`）は、除外する表記を 1 行に 1 つ書きます。
+
+```text
+# 社名の一部のことが多いので除外する
+インク
+AB
+```
+
+```csharp
+// 読み込みは 1 度だけにして、使い回す
+var options = new EntityNameOptions { UserDictionary = UserDictionary.Load("include.json", "exclude.txt") };
+var result = EntityNameNormalizer.Normalize("山田商店街委員会", options);
+// result.CoreName      == "山田商店街"
+// result.CorporateType == "委員会"
+```
+
+- 片方だけでも使えます（`UserDictionary.Load(excludePath: "exclude.txt")`）。文字列から読むときは `UserDictionary.Parse` を使います。
+- ファイルは UTF-8 で保存してください。表記は `㈱` や `（協）` のようにそのまま書けます。
+- 除外は書いた表記だけに効きます。`インク` を除外しても `Inc.` は取り出します。
+- 先に除外し、その後で足します。足す表記が組み込みと重なれば、追加辞書のものを使います。
+- 書き間違い（知らないプロパティ、組み込みにない除外表記など）があると `InvalidDataException` を投げます。
+- `CoreName` と `Key` が変わるので、突き合わせる名前にはどちらも同じ辞書を使ってください。
+- JSON スキーマは [schemas/corporate-types.schema.json](schemas/corporate-types.schema.json) です。パッケージの `schemas/` にも入っています。追加辞書の隣に置いて `$schema` に書くと、エディターで補完と検証ができます（`$schema` は省略できます）。
+
 `Key` には法人格を含めません。別の法人を区別したいときは `CorporateType` も合わせて比べてください（株式会社山田 と 有限会社山田 は同じ `Key` になります）。
 
 Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な環境では `PlatformNotSupportedException` を投げます。
@@ -84,6 +133,7 @@ Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な
 
 ```text
 data/              両言語で共有する正規化ルールの JSON
+schemas/           法人格の辞書（ユーザー辞書を含む）の JSON スキーマ
 tests/fixtures/    両言語で共有するテストケース（cases.json）
 dotnet/            C# 版（net8.0 / net10.0）
 python/            Python 版（予定）
@@ -110,7 +160,9 @@ dotnet test --solution dotnet/JaEntityName.slnx
 
 - v0.1：NFKC、法人格、カナの統一
 - v0.2：異体字、支店名の切り離し
-- v0.3 以降：利用者が辞書に項目を足す仕組み、別名辞書
+- v0.3：ユーザー辞書（法人格の表記の追加と除外）
+- v0.4：Python 版
+- 今後の候補：別名辞書
 
 ## ライセンス
 
