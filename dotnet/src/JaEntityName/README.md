@@ -22,6 +22,13 @@ var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シ�
 `Key` には法人格を含めないので、別の法人を区別したいときは `CorporateType` も合わせて比べてください。
 
 オプション（`EntityNameOptions`）で、記号の除去・長音の除去・ひらがなとカタカナの統一・使い分けられる異体字（`嶋`→`島` など）の統一を選べます。
+
+v0.3 からは、ユーザー辞書（`EntityNameOptions.UserDictionary`）で、法人格の辞書に独自の表記（`委員会` など）を足したり、組み込みの表記を除外したりできます。
+
+```csharp
+var options = new EntityNameOptions { UserDictionary = UserDictionary.Load("include.json", "exclude.txt") };
+```
+
 詳しくは [リポジトリの README](https://github.com/k14a/JaEntityName#readme) を見てください。
 
 ## 動作環境

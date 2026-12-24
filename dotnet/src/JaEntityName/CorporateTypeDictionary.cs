@@ -36,7 +36,7 @@ internal sealed class CorporateTypeDictionary {
     /// <param name="Name">正規形。</param>
     /// <param name="SuffixOnly">末尾でだけ探す（type の position が suffix）。</param>
     /// <param name="WordBoundary">本体との境目で語が切れていることを求める（type の wordBoundary）。</param>
-    private readonly record struct Entry(string Notation, string Name, bool SuffixOnly, bool WordBoundary);
+    internal readonly record struct Entry(string Notation, string Name, bool SuffixOnly, bool WordBoundary);
 
     private CorporateTypeDictionary(Entry[] entries) {
         this._entries = entries
@@ -90,7 +90,6 @@ internal sealed class CorporateTypeDictionary {
                 Add(notation, name);
             }
 
-            // 全銀形式の略語 a から、先頭用 a)、末尾用 (a、途中用 (a) の3つを作る
             if (type.TryGetProperty("zengin", out var zengin)) {
                 foreach (var abbreviation in zengin.EnumerateArray()) {
                     var a = abbreviation.GetString();
@@ -98,9 +97,9 @@ internal sealed class CorporateTypeDictionary {
                         throw new InvalidOperationException($"corporate-types.json: '{name}' の zengin に空の値があります。");
                     }
 
-                    Add(a + ")", name);
-                    Add("(" + a, name);
-                    Add("(" + a + ")", name);
+                    foreach (var notation in ZenginNotations(a)) {
+                        Add(notation, name);
+                    }
                 }
             }
 
@@ -115,6 +114,26 @@ internal sealed class CorporateTypeDictionary {
 
         return new CorporateTypeDictionary(entries.ToArray());
     }
+
+    /// <summary>全銀形式の略語 a から、先頭用 a)、末尾用 (a、途中用 (a) の 3 つの表記を作る。</summary>
+    internal static string[] ZenginNotations(string a) => [a + ")", "(" + a, "(" + a + ")"];
+
+    /// <summary>表記を取り除いた辞書を作る。</summary>
+    /// <param name="notations">取り除く表記（正規化した後の形）。</param>
+    internal CorporateTypeDictionary Without(IEnumerable<string> notations) {
+        var removed = notations.Select(ToAsciiLower).ToHashSet(StringComparer.Ordinal);
+        return new CorporateTypeDictionary(this._entries.Where(e => !removed.Contains(ToAsciiLower(e.Notation))).ToArray());
+    }
+
+    /// <summary>表記を足した辞書を作る。同じ表記がすでにあれば、足すほうに置き換える。</summary>
+    /// <param name="entries">足す表記（正規化した後の形で、互いに重複しないもの）。</param>
+    internal CorporateTypeDictionary Override(IReadOnlyCollection<Entry> entries) =>
+        new([.. this.Without(entries.Select(e => e.Notation))._entries, .. entries]);
+
+    /// <summary>表記に対応する正規形。なければ <see langword="null"/>。</summary>
+    /// <param name="notation">正規化した後の表記。</param>
+    internal string? FindName(string notation) =>
+        this._entries.FirstOrDefault(e => e.Notation.Length == notation.Length && AsciiCaseInsensitiveEquals(notation, 0, e.Notation)).Name;
 
     /// <summary>文字列の全体が法人格の表記かどうか。</summary>
     /// <param name="text">NFKC 正規化と空白の除去をした後の文字列。</param>
@@ -223,7 +242,7 @@ internal sealed class CorporateTypeDictionary {
 
     private static char ToAsciiLower(char c) => c is >= 'A' and <= 'Z' ? (char)(c + ('a' - 'A')) : c;
 
-    private static string ToAsciiLower(string s) => string.Create(s.Length, s, static (span, source) => {
+    internal static string ToAsciiLower(string s) => string.Create(s.Length, s, static (span, source) => {
         for (var i = 0; i < source.Length; i++) {
             span[i] = ToAsciiLower(source[i]);
         }

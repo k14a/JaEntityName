@@ -38,6 +38,8 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />
+    <!-- ユーザー辞書をエディターで検証するための JSON スキーマ -->
+    <None Include="$(RepoRoot)/schemas/*.json" Pack="true" PackagePath="schemas/" Link="schemas/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
