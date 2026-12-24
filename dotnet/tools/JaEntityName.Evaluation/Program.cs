@@ -201,7 +201,7 @@ var classifier = new KanaRuleClassifier();
 var kanaGroups = byKey.Where(g => g.Cause == CollisionCause.KanaFolding)
     .Select(g => (Rule: classifier.Classify(g.Members.Select(m => m.Result.CoreName)), Group: g))
     .ToList();
-report.AppendLine("「カナの統一・記号の除去で同じになった」まとまりを、どの規則（`data/kana-rules.json` の group、記号の除去は `symbol`）だけで同じになるかで分ける。`multiple` は 1 つの規則では同じにならないもの。").AppendLine();
+report.AppendLine("「カナの統一・記号の除去で同じになった」まとまり（異体字の統一を含む）を、どの規則（`data/kana-rules.json` の group、記号の除去は `symbol`、異体字の統一は `variant`）だけで同じになるかで分ける。`multiple` は 1 つの規則では同じにならないもの。").AppendLine();
 Table(
     ["規則", "まとまりの数", "含まれる法人の数", "例"],
     kanaGroups.GroupBy(x => x.Rule).OrderByDescending(g => g.Count()).Select(g => new[] {
@@ -232,6 +232,43 @@ foreach (var cause in new[] { CollisionCause.KanaFolding, CollisionCause.Corpora
 // Key が短いもの（同じになりやすい）
 var shortKeys = active.Where(e => e.Result.Key.Length <= 1).ToList();
 report.AppendLine($"Key が 1 文字以下の法人は {N(shortKeys.Count)} 件（空 {N(shortKeys.Count(e => e.Result.Key.Length == 0))} 件）。").AppendLine();
+
+// ---- 6. 支店名の切り離し ----
+report.AppendLine("## 6. 支店名の切り離し").AppendLine();
+var branches = active.Where(e => e.Result.BranchName != null).ToList();
+report.AppendLine($"支店名を切り離したのは {N(branches.Count)} 件。登記された法人名なので、国内の会社（301〜305）では社名の一部を誤って切ったものが混ざりうる。").AppendLine();
+
+// 途中の法人格の後で切ったか、空白で切ったか
+static string Boundary(EvaluatedEntity e) => e.Result.Position == CorporateTypePosition.Suffix ? "途中の法人格" : "空白";
+Table(
+    ["法人種別", "切れ目", "件数", "例"],
+    branches.GroupBy(e => (e.Record.Kind, Boundary: Boundary(e)))
+        .OrderBy(g => g.Key.Kind, StringComparer.Ordinal).ThenBy(g => g.Key.Boundary, StringComparer.Ordinal)
+        .Select(g => new[] { KindLabel(g.Key.Kind), g.Key.Boundary, N(g.Count()), Cell(g.First().Record.Name) }));
+Table(
+    ["BranchName の末尾 2 文字", "切れ目", "件数", "例"],
+    branches.GroupBy(e => (Tail: e.Result.BranchName![^Math.Min(2, e.Result.BranchName!.Length)..], Boundary: Boundary(e)))
+        .OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Tail, StringComparer.Ordinal)
+        .Select(g => new[] { Cell(g.Key.Tail), g.Key.Boundary, N(g.Count()), string.Join(" / ", g.Take(3).Select(e => Cell(e.Record.Name))) }));
+report.AppendLine("全件は `samples/branch.tsv`。").AppendLine();
+Tsv("branch.tsv", [.. entityHeader, "BranchName", "切れ目"], branches.Select(e => (string[])[.. EntityRow(e), e.Result.BranchName!, Boundary(e)]));
+
+// ---- 7. 使い分けられることのある異体字も揃えた場合 ----
+report.AppendLine("## 7. 使い分けられることのある異体字も揃えた場合（UnifyNameVariants）").AppendLine();
+var nameVariantOptions = new EntityNameOptions { UnifyNameVariants = true };
+var byVariantKey = evaluator.FindCollisions(e => EntityNameNormalizer.Normalize(e.Record.Name, nameVariantOptions).Key);
+var variantGroups = byVariantKey
+    .Where(g => g.Members.Select(m => m.Result.Key).Distinct(StringComparer.Ordinal).Count() > 1)
+    .OrderBy(g => g.CityCode, StringComparer.Ordinal).ThenBy(g => g.Key, StringComparer.Ordinal).ToList();
+report.AppendLine($"同じ市区町村で同じ `Key` になる法人は {N(byVariantKey.Sum(g => g.Members.Count))} 件。既定の設定では違う `Key` だったものが同じになったのは {N(variantGroups.Count)} まとまり・{N(variantGroups.Sum(g => g.Members.Count))} 件。").AppendLine();
+Table(
+    ["所在地", "Key", "名前"],
+    variantGroups.Where((_, i) => i % Math.Max(1, variantGroups.Count / SampleRows) == 0).Take(SampleRows).Select(g => new[] {
+        g.Members[0].Record.Prefecture + g.Members[0].Record.City,
+        Cell(g.Key),
+        string.Join(" / ", g.Members.Select(m => m.Record.Name).Distinct(StringComparer.Ordinal).Take(4).Select(Cell)),
+    }));
+Tsv("collision-name-variant.tsv", ["グループ", .. entityHeader], variantGroups.SelectMany((g, i) => g.Members.Select(m => (string[])[(i + 1).ToString(CultureInfo.InvariantCulture), .. EntityRow(m)])));
 
 var path = Path.Combine(outDir, "report.md");
 File.WriteAllText(path, report.ToString().TrimEnd() + "\n", new UTF8Encoding(false));

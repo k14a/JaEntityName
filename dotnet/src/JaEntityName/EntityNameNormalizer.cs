@@ -14,9 +14,9 @@ public static class EntityNameNormalizer {
     /// <param name="options">オプション。</param>
     /// <returns>正規化の結果。</returns>
     /// <remarks>
-    /// 現状は NFKC 正規化、空白の除去（その後 NFC で濁点・半濁点を結合）、記号の異体の統一、法人格の取り出し（先頭か末尾を辞書の最長一致で）、
-    /// 比較キー用のカナ統一と記号の除去（<see cref="EntityName.Key"/> にだけ適用）を行う。
-    /// 支店名の切り離し、異体字の統一は今後の段階で追加する。
+    /// 現状は NFKC 正規化、空白の除去（その後 NFC で濁点・半濁点を結合）、記号の異体の統一、支店名の切り離し（切れ目が確かなときだけ）、
+    /// 法人格の取り出し（先頭か末尾を辞書の最長一致で）、
+    /// 比較キー用の異体字・カナの統一と記号の除去（<see cref="EntityName.Key"/> にだけ適用）を行う。
     /// </remarks>
     public static EntityName Normalize(string name, EntityNameOptions options) {
         ArgumentNullException.ThrowIfNull(name);
@@ -28,11 +28,23 @@ public static class EntityNameNormalizer {
         var (text, wordBreaks) = RemoveWhitespace(name.Normalize(NormalizationForm.FormKC));
         // 記号の異体（ハイフン・中黒・括弧など）を揃えてから法人格を探す（【株】 → (株) など）。1 文字ずつの置き換えなので位置は変わらない
         text = SymbolRules.Default.Unify(text);
+        // 旧字体の法人格（株式會社 など）も見つかるよう、照合には異体字を揃えた文字列を使う（文字数は同じ）
+        var matchText = VariantChars.Default.FoldForMatching(text);
+
+        string? branchName = null;
+        if (BranchRules.Default.FindSplit(text, wordBreaks, matchText, CorporateTypeDictionary.Default) is var (headLength, branchStart)) {
+            branchName = text[branchStart..];
+            text = text[..headLength];
+            matchText = matchText[..headLength];
+            wordBreaks = wordBreaks[..(headLength + 1)];
+        }
+
         // 外国会社の Limited などは、空白を除いた位置を使って語の途中（Unlimited）と区別する
-        var corporateType = CorporateTypeDictionary.Default.Extract(text, wordBreaks);
+        var corporateType = CorporateTypeDictionary.Default.Extract(text, wordBreaks, matchText);
         var coreName = corporateType.CoreName;
+        var key = VariantChars.Default.Fold(coreName, options.UnifyNameVariants);
         // 長音の代わりのハイフンはカナのルールで扱うので、記号はカナの統一の後で消す
-        var key = KanaFolder.Default.Fold(coreName, options.HiraganaToKatakana, options.RemoveProlongedSoundMarks);
+        key = KanaFolder.Default.Fold(key, options.HiraganaToKatakana, options.RemoveProlongedSoundMarks);
         if (options.RemoveSymbols) {
             key = SymbolRules.Default.Remove(key);
         }
@@ -43,7 +55,7 @@ public static class EntityNameNormalizer {
             CoreName: coreName,
             CorporateType: corporateType.CorporateType,
             Position: corporateType.Position,
-            BranchName: null);
+            BranchName: branchName);
     }
 
     // InvariantGlobalization が有効な環境（Linux で ICU なしなど）では

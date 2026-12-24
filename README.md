@@ -5,8 +5,8 @@
 
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
-> v0.1 は NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、カナの統一を行います（C# 版のみ）。
-> 支店名の切り離しと異体字の統一は v0.2 で追加する予定です。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
+> NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、支店名の切り離し、カナと異体字の統一を行います（C# 版のみ）。
+> v0.2 で異体字の統一と支店名の切り離しを追加しました。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
 
 ## インストール（C#）
 
@@ -17,7 +17,7 @@ NuGet.org には公開していません。[GitHub Release](https://github.com/k
 
 ```sh
 dotnet nuget add source ~/nuget-local --name local
-dotnet add package JaEntityName --version 0.1.0
+dotnet add package JaEntityName --version 0.2.0
 ```
 
 対象は .NET 8 と .NET 10 です。
@@ -45,6 +45,18 @@ var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シ�
 | `Position` | 法人格の位置（`None` / `Prefix` / `Suffix`） |
 | `BranchName` | 支店・営業所など（なければ `null`） |
 
+### 支店名の切り離し
+
+末尾が支店・営業所などの語で終わり、本体との切れ目が確かなときだけ `BranchName` に切り離します。切れ目とみなすのは、途中の法人格と空白です。
+
+| 入力 | `CoreName` | `BranchName` |
+| --- | --- | --- |
+| `山田(株)東京支店` | `山田` | `東京支店` |
+| `株式会社山田 東京支店` | `山田` | `東京支店` |
+| `株式会社山田東京支店` | `山田東京支店` | `null`（切れ目がわからない） |
+
+対象の語は `data/branch-rules.json` にあります。支部・本部は、組合や団体では別の法人であることが多いので切り離しません。
+
 ### オプション
 
 既定値はおすすめの設定です。こだわりたい部分だけ `EntityNameOptions` で変えてください。どれも `Key` にだけ効き、`CoreName` は変えません。
@@ -53,6 +65,7 @@ var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シ�
 | --- | --- | --- |
 | `RemoveSymbols` | `true` | 記号（`&` `'` `,` `‐` `.` `・` `(` `)` など）を `Key` から除く。`A・B`・`A&B`・`AB` が同じキーになる |
 | `RemoveProlongedSoundMarks` | `true` | 長音記号 `ー` と、かなの後の長音の代わりの記号を除く。`マサール` と `マサル` が同じキーになる |
+| `UnifyNameVariants` | `false` | 使い分けられることのある異体字も揃える。`中嶋` と `中島`、`大舘` と `大館`、`龍` と `竜` が同じキーになる |
 | `HiraganaToKatakana` | `false` | ひらがなをカタカナに揃える。`みずほ` と `ミズホ` が同じキーになる |
 
 ```csharp
@@ -60,6 +73,8 @@ var options = new EntityNameOptions { RemoveSymbols = false };
 var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シー", options);
 // result.Key == "エ・ビ・シ"
 ```
+
+旧字体や字形の違い（`會`→`会`、`髙`→`高`、`﨑`→`崎`、`邊`→`辺` など）は、オプションにかかわらず `Key` で常に揃えます。対象の字は `data/variant-chars.json` にあります。
 
 `Key` には法人格を含めません。別の法人を区別したいときは `CorporateType` も合わせて比べてください（株式会社山田 と 有限会社山田 は同じ `Key` になります）。
 
@@ -95,7 +110,7 @@ dotnet test --solution dotnet/JaEntityName.slnx
 
 - v0.1：NFKC、法人格、カナの統一
 - v0.2：異体字、支店名の切り離し
-- v0.3 以降：別名辞書
+- v0.3 以降：利用者が辞書に項目を足す仕組み、別名辞書
 
 ## ライセンス
 

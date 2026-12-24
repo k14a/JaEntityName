@@ -116,6 +116,11 @@ internal sealed class CorporateTypeDictionary {
         return new CorporateTypeDictionary(entries.ToArray());
     }
 
+    /// <summary>文字列の全体が法人格の表記かどうか。</summary>
+    /// <param name="text">NFKC 正規化と空白の除去をした後の文字列。</param>
+    public bool IsNotation(string text) =>
+        this._entries.Any(e => e.Notation.Length == text.Length && AsciiCaseInsensitiveEquals(text, 0, e.Notation));
+
     /// <summary>
     /// 先頭、なければ末尾の法人格を最長一致で取り出す。
     /// </summary>
@@ -124,26 +129,35 @@ internal sealed class CorporateTypeDictionary {
     /// 空白を除いた位置。<c>wordBreaks[i]</c> が <see langword="true"/> なら、元の名前では <c>text[i - 1]</c> と <c>text[i]</c> の間に空白があった。
     /// 長さは <c>text.Length + 1</c>。<see langword="null"/> なら空白はなかったものとする。
     /// </param>
-    public CorporateTypeMatch Extract(string text, IReadOnlyList<bool>? wordBreaks = null) {
+    /// <param name="matchText">
+    /// 照合に使う文字列（旧字体を揃えたものなど）。長さは <paramref name="text"/> と同じ。本体は <paramref name="text"/> から切り出す。
+    /// <see langword="null"/> なら <paramref name="text"/> で照合する。
+    /// </param>
+    public CorporateTypeMatch Extract(string text, IReadOnlyList<bool>? wordBreaks = null, string? matchText = null) {
         ArgumentNullException.ThrowIfNull(text);
         if (wordBreaks is not null && wordBreaks.Count != text.Length + 1) {
             throw new ArgumentException("wordBreaks の長さは text.Length + 1 にしてください。", nameof(wordBreaks));
         }
 
+        matchText ??= text;
+        if (matchText.Length != text.Length) {
+            throw new ArgumentException("matchText の長さは text と同じにしてください。", nameof(matchText));
+        }
+
         // 英字だけの表記（K.K.・LLC・Inc. など）は、それ以外の表記が先頭にも末尾にもないときだけ使う。
         // Ｙ．Ｋ．Ｄｅｓｉｇｎ株式会社 の Y.K. のように、名前の一部の英字が先に一致するのを防ぐ。
-        return Find(text, wordBreaks, this._nonAsciiEntries)
-            ?? Find(text, wordBreaks, this._asciiEntries)
+        return Find(text, matchText, wordBreaks, this._nonAsciiEntries)
+            ?? Find(text, matchText, wordBreaks, this._asciiEntries)
             ?? None(text);
     }
 
-    private static CorporateTypeMatch? Find(string text, IReadOnlyList<bool>? wordBreaks, Entry[] entries) {
+    private static CorporateTypeMatch? Find(string text, string matchText, IReadOnlyList<bool>? wordBreaks, Entry[] entries) {
         // 表記はどれも完全なコードポイント列なので、前方・後方一致で
         // サロゲートペアの途中で切れることはない。
         foreach (var e in entries) {
             if (!e.SuffixOnly
                 && e.Notation.Length <= text.Length
-                && AsciiCaseInsensitiveEquals(text, 0, e.Notation)
+                && AsciiCaseInsensitiveEquals(matchText, 0, e.Notation)
                 && (!e.WordBoundary || IsWordBoundary(text, wordBreaks, e.Notation.Length))) {
                 if (text.Length == e.Notation.Length) {
                     return None(text);
@@ -157,7 +171,7 @@ internal sealed class CorporateTypeDictionary {
         foreach (var e in entries) {
             var start = text.Length - e.Notation.Length;
             if (e.Notation.Length <= text.Length
-                && AsciiCaseInsensitiveEquals(text, start, e.Notation)
+                && AsciiCaseInsensitiveEquals(matchText, start, e.Notation)
                 && (!e.WordBoundary || IsWordBoundary(text, wordBreaks, start))) {
                 // 末尾でだけ探す表記は、先頭の探索で全体と一致していないので、ここで残りが空になりうる
                 if (start == 0) {

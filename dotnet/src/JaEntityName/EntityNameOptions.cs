@@ -30,4 +30,15 @@ public sealed record EntityNameOptions {
     /// このオプションは <see cref="EntityName.Key"/> から記号を消すかだけを決める。対象は data/symbol-rules.json の remove。
     /// </remarks>
     public bool RemoveSymbols { get; init; } = true;
+
+    /// <summary>
+    /// 比較キーで、人名・社名では別の字として使い分けられることのある異体字も揃えるか（例：中嶋 と 中島、大舘 と 大館 を同じキーにする）。
+    /// 既定は <see langword="false"/>。
+    /// </summary>
+    /// <remarks>
+    /// 旧字体（會→会）や字形の違い（髙→高、﨑→崎）は、このオプションにかかわらず常に揃える。
+    /// 対象は data/variant-chars.json の optional。
+    /// <see cref="EntityName.Key"/> にだけ適用し、<see cref="EntityName.CoreName"/> は変えない。
+    /// </remarks>
+    public bool UnifyNameVariants { get; init; }
 }
