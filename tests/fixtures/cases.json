@@ -2007,6 +2007,223 @@
       },
       "tags": ["corporate-type", "foreign"],
       "note": "法人格だけの名前からは取り出さない（末尾でだけ探す表記も同じ）"
+    },
+    {
+      "id": "variant-001",
+      "input": "髙島屋",
+      "expected": {
+        "key": "高島屋",
+        "coreName": "髙島屋"
+      },
+      "tags": ["variant"],
+      "note": "はしごだか。CoreName の字は変えない"
+    },
+    {
+      "id": "variant-002",
+      "input": "株式会社山﨑",
+      "expected": {
+        "key": "山崎",
+        "coreName": "山﨑",
+        "corporateType": "株式会社"
+      },
+      "tags": ["variant"],
+      "note": "たつさき"
+    },
+    {
+      "id": "variant-003",
+      "input": "渡邊商店",
+      "expected": {
+        "key": "渡辺商店"
+      },
+      "tags": ["variant"],
+      "note": "旧字体の邊"
+    },
+    {
+      "id": "variant-004",
+      "input": "渡邉商店",
+      "expected": {
+        "key": "渡辺商店"
+      },
+      "tags": ["variant"],
+      "note": "邊の異体の邉も同じ字に揃える"
+    },
+    {
+      "id": "variant-005",
+      "input": "濵田工業",
+      "expected": {
+        "key": "浜田工業"
+      },
+      "tags": ["variant"],
+      "note": "濱の異体の濵"
+    },
+    {
+      "id": "variant-006",
+      "input": "濱田工業",
+      "expected": {
+        "key": "浜田工業"
+      },
+      "tags": ["variant"],
+      "note": "旧字体の濱"
+    },
+    {
+      "id": "variant-007",
+      "input": "國廣鐵工所",
+      "expected": {
+        "key": "国広鉄工所"
+      },
+      "tags": ["variant"],
+      "note": "旧字体が続く"
+    },
+    {
+      "id": "variant-008",
+      "input": "𠮷野家",
+      "expected": {
+        "key": "吉野家",
+        "coreName": "𠮷野家"
+      },
+      "tags": ["variant"],
+      "note": "BMP の外の字（サロゲートペア）"
+    },
+    {
+      "id": "variant-009",
+      "input": "神戸組",
+      "expected": {
+        "key": "神戸組"
+      },
+      "tags": ["variant"],
+      "note": "互換漢字（U+FA19）は NFKC で揃う"
+    },
+    {
+      "id": "variant-010",
+      "input": "齋藤組",
+      "expected": {
+        "key": "斎藤組"
+      },
+      "tags": ["variant"],
+      "note": "齋は斎に揃える"
+    },
+    {
+      "id": "variant-011",
+      "input": "齊藤組",
+      "expected": {
+        "key": "斉藤組"
+      },
+      "tags": ["variant"],
+      "note": "齊は斉に揃える（斎とは別の字なので同じにしない）"
+    },
+    {
+      "id": "variant-012",
+      "input": "葛󠄀城商店",
+      "expected": {
+        "key": "葛城商店",
+        "coreName": "葛󠄀城商店"
+      },
+      "tags": ["variant"],
+      "note": "異体字セレクタはキーから除く"
+    },
+    {
+      "id": "variant-013",
+      "input": "株式會社山田商店",
+      "expected": {
+        "key": "山田商店",
+        "coreName": "山田商店",
+        "corporateType": "株式会社",
+        "position": "prefix"
+      },
+      "tags": ["variant", "corporate-type"],
+      "note": "旧字体の法人格"
+    },
+    {
+      "id": "variant-014",
+      "input": "山田商會合名會社",
+      "expected": {
+        "key": "山田商会",
+        "coreName": "山田商會",
+        "corporateType": "合名会社",
+        "position": "suffix"
+      },
+      "tags": ["variant", "corporate-type"],
+      "note": "旧字体の法人格が末尾。本体は元の字のまま"
+    },
+    {
+      "id": "variant-015",
+      "input": "學校法人𠮷田學園",
+      "expected": {
+        "key": "吉田学園",
+        "coreName": "𠮷田學園",
+        "corporateType": "学校法人",
+        "position": "prefix"
+      },
+      "tags": ["variant", "corporate-type"],
+      "note": "旧字体の法人格と、本体にサロゲートペア"
+    },
+    {
+      "id": "variant-016",
+      "input": "會社",
+      "expected": {
+        "key": "会社",
+        "coreName": "會社",
+        "corporateType": null,
+        "position": "none"
+      },
+      "tags": ["variant", "corporate-type"],
+      "note": "法人格ではない會社は取り出さない"
+    },
+    {
+      "id": "variant-017",
+      "input": "中嶋工業",
+      "expected": {
+        "key": "中嶋工業"
+      },
+      "tags": ["variant"],
+      "note": "使い分けられることのある字は既定では揃えない"
+    },
+    {
+      "id": "variant-018",
+      "input": "中嶋工業",
+      "options": {
+        "unifyNameVariants": true
+      },
+      "expected": {
+        "key": "中島工業",
+        "coreName": "中嶋工業"
+      },
+      "tags": ["variant"],
+      "note": "オプションで嶋を島に揃える"
+    },
+    {
+      "id": "variant-019",
+      "input": "舘冨峯商会",
+      "options": {
+        "unifyNameVariants": true
+      },
+      "expected": {
+        "key": "館富峰商会"
+      },
+      "tags": ["variant"],
+      "note": "オプションで舘・冨・峯を揃える"
+    },
+    {
+      "id": "variant-020",
+      "input": "髙嶋屋",
+      "options": {
+        "unifyNameVariants": true
+      },
+      "expected": {
+        "key": "高島屋"
+      },
+      "tags": ["variant"],
+      "note": "常に揃える字とオプションの字が混ざる"
+    },
+    {
+      "id": "variant-021",
+      "input": "株式会社ヱビス櫻",
+      "expected": {
+        "key": "エビス桜",
+        "coreName": "ヱビス櫻"
+      },
+      "tags": ["variant", "kana"],
+      "note": "カナの統一と合わせて働く"
     }
   ]
 }

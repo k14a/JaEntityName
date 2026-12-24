@@ -201,7 +201,7 @@ var classifier = new KanaRuleClassifier();
 var kanaGroups = byKey.Where(g => g.Cause == CollisionCause.KanaFolding)
     .Select(g => (Rule: classifier.Classify(g.Members.Select(m => m.Result.CoreName)), Group: g))
     .ToList();
-report.AppendLine("「カナの統一・記号の除去で同じになった」まとまりを、どの規則（`data/kana-rules.json` の group、記号の除去は `symbol`）だけで同じになるかで分ける。`multiple` は 1 つの規則では同じにならないもの。").AppendLine();
+report.AppendLine("「カナの統一・記号の除去で同じになった」まとまり（異体字の統一を含む）を、どの規則（`data/kana-rules.json` の group、記号の除去は `symbol`、異体字の統一は `variant`）だけで同じになるかで分ける。`multiple` は 1 つの規則では同じにならないもの。").AppendLine();
 Table(
     ["規則", "まとまりの数", "含まれる法人の数", "例"],
     kanaGroups.GroupBy(x => x.Rule).OrderByDescending(g => g.Count()).Select(g => new[] {

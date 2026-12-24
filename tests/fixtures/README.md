@@ -38,6 +38,8 @@
 | `options` | | 正規化のオプション。省略したものは既定の値です。知らないオプション名があると失敗します。 |
 | `options.hiraganaToKatakana` | | `true` で比較キーのひらがなをカタカナに揃えます（既定は `false`。C# は `EntityNameOptions.HiraganaToKatakana`）。 |
 | `options.removeProlongedSoundMarks` | | `false` で比較キーに長音記号を残します（既定は `true`。C# は `EntityNameOptions.RemoveProlongedSoundMarks`）。 |
+| `options.removeSymbols` | | `false` で比較キーに記号を残します（既定は `true`。C# は `EntityNameOptions.RemoveSymbols`）。 |
+| `options.unifyNameVariants` | | `true` で比較キーの、使い分けられることのある異体字（嶋→島 など）も揃えます（既定は `false`。C# は `EntityNameOptions.UnifyNameVariants`）。 |
 | `tags` | | 分類用のタグ。 |
 | `note` | | 補足。 |
 | `skip` | | 文字列があればその理由でスキップします（未実装の段階のケースを先に書いておく用途）。 |

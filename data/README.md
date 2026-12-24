@@ -7,7 +7,7 @@ C# 版と Python 版で共有する正規化ルールの JSON を置く場所で
 | `corporate-types.json` | 法人格の辞書（㈱、(株)、株式会社、医療法人社団 など） | v0.1 |
 | `kana-rules.json` | 比較キー用のカナ変換ルール | v0.1 |
 | `symbol-rules.json` | 記号の異体の統一と、比較キーから消す記号 | v0.1 |
-| `variant-chars.json` | 異体字の対応表（髙→高 など） | v0.2 |
+| `variant-chars.json` | 異体字の対応表（會→会、髙→高 など）。常に揃える字と、オプションで揃える字 | v0.2 |
 
 ## 決まりごと
 

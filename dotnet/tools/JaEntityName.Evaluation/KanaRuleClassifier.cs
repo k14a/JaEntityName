@@ -3,8 +3,8 @@ using System.Text.Json;
 namespace JaEntityName.Evaluation;
 
 /// <summary>
-/// カナの統一や記号の除去で同じ Key になった名前が、どの規則のグループ（data/kana-rules.json の group、
-/// data/symbol-rules.json の remove は "symbol"）で同じになったかを調べる。
+/// カナ・異体字の統一や記号の除去で同じ Key になった名前が、どの規則のグループ（data/kana-rules.json の group、
+/// data/symbol-rules.json の remove は "symbol"、data/variant-chars.json の standard は "variant"）で同じになったかを調べる。
 /// 評価の内訳を出すための近似で、各グループの置換を単純な文字列置換として当てる（長音の削除は直前の文字を見ない）。
 /// </summary>
 internal sealed class KanaRuleClassifier {
@@ -38,6 +38,14 @@ internal sealed class KanaRuleClassifier {
             .Select(m => (m.GetString()!, string.Empty))
             .ToList();
         this._groups.Add(("symbol", s => ReplaceAll(s, symbols)));
+
+        using var variantStream = typeof(KanaRuleClassifier).Assembly.GetManifestResourceStream("variant-chars.json")
+            ?? throw new InvalidOperationException("variant-chars.json が埋め込まれていません。");
+        using var variantDoc = JsonDocument.Parse(variantStream);
+        var variants = variantDoc.RootElement.GetProperty("standard").EnumerateArray()
+            .SelectMany(r => r.GetProperty("from").EnumerateArray().Select(f => (f.GetString()!, r.GetProperty("to").GetString()!)))
+            .ToList();
+        this._groups.Add(("variant", s => ReplaceAll(s, variants)));
     }
 
     private static string ReplaceAll(string s, List<(string From, string To)> pairs) {
