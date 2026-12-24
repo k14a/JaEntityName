@@ -1,6 +1,6 @@
 name: release
 
-# main に v<バージョン> のタグを push すると、テストとパックを行い、.nupkg と .snupkg を添付した GitHub Release を作る
+# main に v<バージョン> のタグを push すると、テストとパックを行い、C# 版（.nupkg と .snupkg）と Python 版（wheel と sdist）を添付した GitHub Release を作る
 on:
   push:
     tags: ['v*']
@@ -24,6 +24,10 @@ jobs:
             8.0.x
             10.0.x
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
       - name: Check tag matches Version
         run: |
           version=$(dotnet msbuild "$PROJECT" -getProperty:Version)
@@ -32,6 +36,16 @@ jobs:
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
+
+          # Python はプレリリースの書き方が違う（0.5.0-rc.1 と 0.5.0rc1）ので、同じ版を指すかで比べる
+          python -m pip install build packaging pytest
+          python - "$version" <<'EOF'
+          import sys, tomllib
+          from packaging.version import Version
+          python_version = tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"]
+          if Version(python_version) != Version(sys.argv[1]):
+              sys.exit(f"::error::version {python_version} in python/pyproject.toml does not match Version {sys.argv[1]}")
+          EOF
 
       - name: Check tag is on main
         run: |
@@ -53,11 +67,18 @@ jobs:
       - name: Pack
         run: dotnet pack "$PROJECT" --configuration Release --no-build --output artifacts
 
+      - name: Build and test Python package
+        working-directory: python
+        run: |
+          python -m build --outdir ../artifacts
+          python -m pip install ../artifacts/*.whl
+          python -m pytest
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg \
+          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg artifacts/*.whl artifacts/*.tar.gz \
             --title "$GITHUB_REF_NAME" \
             --notes "変更点は [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md) を見てください。" \
             $([[ "$VERSION" == *-* ]] && echo --prerelease)
