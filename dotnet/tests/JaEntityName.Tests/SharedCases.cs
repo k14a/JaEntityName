@@ -56,6 +56,7 @@ internal static class SharedCases {
                 "hiraganaToKatakana" => result with { HiraganaToKatakana = prop.Value.GetBoolean() },
                 "removeProlongedSoundMarks" => result with { RemoveProlongedSoundMarks = prop.Value.GetBoolean() },
                 "removeSymbols" => result with { RemoveSymbols = prop.Value.GetBoolean() },
+                "unifyNameVariants" => result with { UnifyNameVariants = prop.Value.GetBoolean() },
                 _ => throw new InvalidOperationException($"Unknown option '{prop.Name}' in cases.json."),
             };
         }

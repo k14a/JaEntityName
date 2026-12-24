@@ -6,7 +6,7 @@
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
 > v0.1 は NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、カナの統一を行います（C# 版のみ）。
-> 支店名の切り離しと異体字の統一は v0.2 で追加する予定です。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
+> v0.2 に向けて、develop には異体字の統一を追加しました。支店名の切り離しも v0.2 で追加する予定です。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
 
 ## インストール（C#）
 
@@ -53,6 +53,7 @@ var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シ�
 | --- | --- | --- |
 | `RemoveSymbols` | `true` | 記号（`&` `'` `,` `‐` `.` `・` `(` `)` など）を `Key` から除く。`A・B`・`A&B`・`AB` が同じキーになる |
 | `RemoveProlongedSoundMarks` | `true` | 長音記号 `ー` と、かなの後の長音の代わりの記号を除く。`マサール` と `マサル` が同じキーになる |
+| `UnifyNameVariants` | `false` | 使い分けられることのある異体字も揃える。`中嶋` と `中島`、`大舘` と `大館` が同じキーになる |
 | `HiraganaToKatakana` | `false` | ひらがなをカタカナに揃える。`みずほ` と `ミズホ` が同じキーになる |
 
 ```csharp
@@ -60,6 +61,8 @@ var options = new EntityNameOptions { RemoveSymbols = false };
 var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シー", options);
 // result.Key == "エ・ビ・シ"
 ```
+
+旧字体や字形の違い（`會`→`会`、`髙`→`高`、`﨑`→`崎`、`邊`→`辺` など）は、オプションにかかわらず `Key` で常に揃えます。対象の字は `data/variant-chars.json` にあります。
 
 `Key` には法人格を含めません。別の法人を区別したいときは `CorporateType` も合わせて比べてください（株式会社山田 と 有限会社山田 は同じ `Key` になります）。
 

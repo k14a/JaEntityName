@@ -15,6 +15,7 @@
     <!-- カナ統一の規則のグループ分けを読むため、ライブラリと同じ JSON を埋め込む -->
     <EmbeddedResource Include="$(RepoRoot)/data/kana-rules.json" LogicalName="kana-rules.json" Link="Data/kana-rules.json" />
     <EmbeddedResource Include="$(RepoRoot)/data/symbol-rules.json" LogicalName="symbol-rules.json" Link="Data/symbol-rules.json" />
+    <EmbeddedResource Include="$(RepoRoot)/data/variant-chars.json" LogicalName="variant-chars.json" Link="Data/variant-chars.json" />
   </ItemGroup>
 
   <ItemGroup>
