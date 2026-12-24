@@ -53,7 +53,7 @@ var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シ�
 | --- | --- | --- |
 | `RemoveSymbols` | `true` | 記号（`&` `'` `,` `‐` `.` `・` `(` `)` など）を `Key` から除く。`A・B`・`A&B`・`AB` が同じキーになる |
 | `RemoveProlongedSoundMarks` | `true` | 長音記号 `ー` と、かなの後の長音の代わりの記号を除く。`マサール` と `マサル` が同じキーになる |
-| `UnifyNameVariants` | `false` | 使い分けられることのある異体字も揃える。`中嶋` と `中島`、`大舘` と `大館` が同じキーになる |
+| `UnifyNameVariants` | `false` | 使い分けられることのある異体字も揃える。`中嶋` と `中島`、`大舘` と `大館`、`龍` と `竜` が同じキーになる |
 | `HiraganaToKatakana` | `false` | ひらがなをカタカナに揃える。`みずほ` と `ミズホ` が同じキーになる |
 
 ```csharp

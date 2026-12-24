@@ -13,8 +13,9 @@
 
 ### 対応内容
 
-- [ ] 異体字の対応表（髙→高 など）を `data/` に追加し、比較キーに適用する（PR #19、レビュー待ち）
-  - 対応表は `data/variant-chars.json`。常に揃える `standard` が 399 字、`EntityNameOptions.UnifyNameVariants`（既定は無効）で揃える `optional` が 33 字。根拠は `group` に書いた
+- [x] 異体字の対応表（髙→高 など）を `data/` に追加し、比較キーに適用する（PR #19、2026-12-24 マージ済み）
+  - 対応表は `data/variant-chars.json`。常に揃える `standard` が 395 字、`EntityNameOptions.UnifyNameVariants`（既定は無効）で揃える `optional` が 37 字。根拠は `group` に書いた
+  - 旧字体のうち 龍→竜・瀧→滝・檜→桧・槇→槙 は `optional` に入れた。実際に使ったときの状況を見て見直す（2026-12-24 k14a 決定、PR #20）
   - 公開の対応表は取り込まず自前で作った（MJ縮退マップは CC BY-SA で MIT のリポジトリに入れにくいため）
   - 異体字セレクタ（葛󠄀 など）は比較キーから除く。`CoreName` の字は変えない
   - 旧字体の法人格（`株式會社`・`合名會社`・`學校法人` など）も取り出す

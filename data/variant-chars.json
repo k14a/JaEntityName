@@ -9,7 +9,7 @@
     "異体字セレクタ（U+FE00〜U+FE0F、U+E0100〜U+E01EF）は、比較キーから常に除く。",
     "比較キーにだけ適用し、本体（CoreName）の字は変えない。比較キーではカナの統一より先に適用する。",
     "法人格を探すときは、standard のうち from が BMP の字だけを揃えた文字列で照合する（株式會社 は 株式会社 として取り出す）。文字数が変わらないので、取り除いた残りは揃える前の文字列から切り出す。",
-    "group は根拠。joyo は常用漢字表のいわゆる康熙字典体、jinmei は人名用漢字別表第二で同じ字種とされる組、glyph は同じ字の字形の違い（髙・﨑 など）、jis は JIS の簡易な字体と印刷標準字体、name は人名・社名で別の字として使い分けられることのある字。",
+    "group は根拠。joyo は常用漢字表のいわゆる康熙字典体、jinmei は人名用漢字別表第二で同じ字種とされる組、glyph は同じ字の字形の違い（髙・﨑 など）、jis は JIS の簡易な字体と印刷標準字体、name は人名・社名で別の字として使い分けられることのある字。旧字体でも、龍・瀧・檜・槇 は使い分けが多いので name に入れる。",
     "齋（斎）と 齊（斉）は別の字なので、互いには揃えない。"
   ],
   "standard": [
@@ -210,7 +210,6 @@
     {"to": "帯", "from": ["帶"], "group": "joyo"},
     {"to": "滞", "from": ["滯"], "group": "joyo"},
     {"to": "台", "from": ["臺"], "group": "joyo"},
-    {"to": "滝", "from": ["瀧"], "group": "joyo"},
     {"to": "択", "from": ["擇"], "group": "joyo"},
     {"to": "沢", "from": ["澤"], "group": "joyo"},
     {"to": "担", "from": ["擔"], "group": "joyo"},
@@ -291,7 +290,6 @@
     {"to": "頼", "from": ["賴"], "group": "joyo"},
     {"to": "乱", "from": ["亂"], "group": "joyo"},
     {"to": "覧", "from": ["覽"], "group": "joyo"},
-    {"to": "竜", "from": ["龍"], "group": "joyo"},
     {"to": "両", "from": ["兩"], "group": "joyo"},
     {"to": "猟", "from": ["獵"], "group": "joyo"},
     {"to": "緑", "from": ["綠"], "group": "joyo"},
@@ -318,8 +316,6 @@
     {"to": "尭", "from": ["堯"], "group": "jinmei"},
     {"to": "巌", "from": ["巖"], "group": "jinmei"},
     {"to": "晃", "from": ["晄"], "group": "jinmei"},
-    {"to": "桧", "from": ["檜"], "group": "jinmei"},
-    {"to": "槙", "from": ["槇"], "group": "jinmei"},
     {"to": "祢", "from": ["禰"], "group": "jinmei"},
     {"to": "祷", "from": ["禱"], "group": "jinmei"},
     {"to": "禄", "from": ["祿"], "group": "jinmei"},
@@ -436,6 +432,10 @@
     {"to": "裏", "from": ["裡"], "group": "name"},
     {"to": "杯", "from": ["盃"], "group": "name"},
     {"to": "煙", "from": ["烟"], "group": "name"},
-    {"to": "鉱", "from": ["砿", "礦"], "group": "name"}
+    {"to": "鉱", "from": ["砿", "礦"], "group": "name"},
+    {"to": "竜", "from": ["龍"], "group": "name"},
+    {"to": "滝", "from": ["瀧"], "group": "name"},
+    {"to": "桧", "from": ["檜"], "group": "name"},
+    {"to": "槙", "from": ["槇"], "group": "name"}
   ]
 }
