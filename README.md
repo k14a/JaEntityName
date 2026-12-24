@@ -5,8 +5,8 @@
 
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
-> NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、支店名の切り離し、カナと異体字の統一を行います（C# 版のみ）。
-> v0.3 で、法人格の表記を利用者が足したり除外したりできるユーザー辞書を追加しました。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
+> NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、支店名の切り離し、カナと異体字の統一を行います。
+> C# 版と Python 版（v0.4 で追加予定）があり、同じルールで同じ結果を返します。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
 
 ## インストール（C#）
 
@@ -129,6 +129,17 @@ var result = EntityNameNormalizer.Normalize("山田商店街委員会", options)
 
 Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な環境では `PlatformNotSupportedException` を投げます。
 
+## Python 版
+
+使い方は [python/README.md](python/README.md) を見てください。Python 3.11 以降で動きます。
+
+```python
+from ja_entity_name import normalize
+
+result = normalize("株式会社エー・ビー・シー")
+# result.key == "エビシ"、result.corporate_type == "株式会社"
+```
+
 ## 構成
 
 ```text
@@ -136,7 +147,7 @@ data/              両言語で共有する正規化ルールの JSON
 schemas/           法人格の辞書（ユーザー辞書を含む）の JSON スキーマ
 tests/fixtures/    両言語で共有するテストケース（cases.json）
 dotnet/            C# 版（net8.0 / net10.0）
-python/            Python 版（予定）
+python/            Python 版（3.11 以降）
 ```
 
 ## 開発
@@ -149,6 +160,15 @@ dotnet test --solution dotnet/JaEntityName.slnx
 ```
 
 テストは net8.0 と net10.0 の両方で走ります（ローカルでは .NET 8 ランタイムも必要です）。
+
+Python 版は `python/` で次のように動かします（仮想環境の中で、pip 25.1 以降）。`data/` を直すと両方の版に効くので、両方のテストを走らせてください。
+
+```sh
+cd python
+python -m pip install --editable . --group dev
+pytest
+ruff check . && ruff format --check . && mypy
+```
 
 ### リリース
 
