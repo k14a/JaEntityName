@@ -116,6 +116,11 @@ internal sealed class CorporateTypeDictionary {
         return new CorporateTypeDictionary(entries.ToArray());
     }
 
+    /// <summary>文字列の全体が法人格の表記かどうか。</summary>
+    /// <param name="text">NFKC 正規化と空白の除去をした後の文字列。</param>
+    public bool IsNotation(string text) =>
+        this._entries.Any(e => e.Notation.Length == text.Length && AsciiCaseInsensitiveEquals(text, 0, e.Notation));
+
     /// <summary>
     /// 先頭、なければ末尾の法人格を最長一致で取り出す。
     /// </summary>

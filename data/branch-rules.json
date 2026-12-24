@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "description": "支店名のルール。末尾が支店・営業所などの語で終わり、本体との切れ目が確かなときだけ、支店名を切り離す。",
+  "semantics": [
+    "入力は法人格を探すときと同じ文字列（NFKC 正規化・空白の除去・NFC・記号の異体の統一の後）と、空白を除いた位置。法人格を取り出す前に適用する。",
+    "語の照合には、variant-chars.json の standard（from が BMP の字だけ）を揃えた文字列を使う（營業所 も 営業所 として扱う）。支店名そのものは揃える前の文字列から切り出す。",
+    "入力の末尾が words のどれかの text で終わらなければ切り離さない。notBranch のどれかで終わる場合も切り離さない（日本社 を 本社 と取り違えないため）。",
+    "まず途中の法人格を探す（山田(株)東京支店）。入力を位置 p で前後に分け、前の部分の末尾から法人格を取り出せて（corporate-types.json の規則で position が suffix になり）、後ろの部分が words のどれかで終わる p のうち、最も後ろのものを切れ目とする。",
+    "ただし、取り出した法人格の表記の ( と ) の数が合わない場合は切れ目としない（ヤマダ(ニシ)シテン の シ) を合資会社と取り違えないため）。",
+    "途中の法人格がなければ、最後の空白の位置を切れ目とする（株式会社山田 東京支店）。このときは afterSpace が true の語だけを使う。後ろの部分が語そのもの（東京 支店 の 支店）なら、1つ前の空白の位置を切れ目とする。ただし standalone が true の語（本店 など）は、語そのものでもそこを切れ目とする。",
+    "空白の位置で切るときは、前の部分が空か、法人格の表記だけになるなら切り離さない（株式会社 東京支店）。",
+    "切れ目がわからないものは推測しない（株式会社山田東京支店 は切り離さない）。",
+    "切れ目の両側の端にある区切り（・ , ‐ /）は、本体からも支店名からも除く。",
+    "切り離した後の前の部分から、corporate-types.json の規則で法人格を取り出す。",
+    "工場・事業所 などは、空白だけでは社名の一部（山田 製材工場）と区別できないので、afterSpace を false にする。事務所・センター・店 は途中の法人格の後でも社名の一部のことが多いので、入れない。"
+  ],
+  "words": [
+    {"text": "支店", "afterSpace": true, "standalone": false},
+    {"text": "支社", "afterSpace": true, "standalone": false},
+    {"text": "支所", "afterSpace": true, "standalone": false},
+    {"text": "支局", "afterSpace": true, "standalone": false},
+    {"text": "支部", "afterSpace": true, "standalone": false},
+    {"text": "営業所", "afterSpace": true, "standalone": false},
+    {"text": "出張所", "afterSpace": true, "standalone": false},
+    {"text": "駐在所", "afterSpace": true, "standalone": false},
+    {"text": "駐在員事務所", "afterSpace": true, "standalone": false},
+    {"text": "駐在事務所", "afterSpace": true, "standalone": false},
+    {"text": "本店", "afterSpace": true, "standalone": true},
+    {"text": "本社", "afterSpace": true, "standalone": true},
+    {"text": "本部", "afterSpace": true, "standalone": true},
+    {"text": "工場", "afterSpace": false, "standalone": false},
+    {"text": "事業所", "afterSpace": false, "standalone": false},
+
+    {"text": "シテン", "afterSpace": true, "standalone": false},
+    {"text": "エイギョウショ", "afterSpace": true, "standalone": false},
+    {"text": "エイギヨウシヨ", "afterSpace": true, "standalone": false},
+    {"text": "シュッチョウジョ", "afterSpace": true, "standalone": false},
+    {"text": "シユツチヨウジヨ", "afterSpace": true, "standalone": false},
+    {"text": "シシャ", "afterSpace": false, "standalone": false},
+    {"text": "シシヤ", "afterSpace": false, "standalone": false}
+  ],
+  "notBranch": ["日本社", "日本店"]
+}
