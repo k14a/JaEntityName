@@ -783,8 +783,7 @@
         "branchName": "東京支店"
       },
       "tags": ["corporate-type"],
-      "note": "支店名を切り離した後の末尾の法人格",
-      "skip": "v0.2 の支店名の切り離しで対応する"
+      "note": "支店名を切り離した後の末尾の法人格"
     },
     {
       "id": "corp-031",
@@ -918,8 +917,7 @@
         "branchName": "トウキヨウシテン"
       },
       "tags": ["corporate-type", "zengin"],
-      "note": "途中の (カ) と支店名",
-      "skip": "v0.2 の支店名の切り離しで対応する"
+      "note": "途中の (カ) と支店名"
     },
     {
       "id": "corp-043",
@@ -2245,6 +2243,334 @@
       },
       "tags": ["variant"],
       "note": "オプションで龍・瀧・檜・槇を揃える"
+    },
+    {
+      "id": "branch-001",
+      "input": "山田株式会社大阪営業所",
+      "expected": {
+        "key": "山田",
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "branchName": "大阪営業所"
+      },
+      "tags": ["branch"],
+      "note": "途中の法人格の後の営業所"
+    },
+    {
+      "id": "branch-002",
+      "input": "株式会社山田 東京支店",
+      "expected": {
+        "key": "山田",
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": "東京支店"
+      },
+      "tags": ["branch"],
+      "note": "先頭の法人格と、空白の後の支店名"
+    },
+    {
+      "id": "branch-003",
+      "input": "株式会社 山田　東京支店",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": "東京支店"
+      },
+      "tags": ["branch"],
+      "note": "全角の空白"
+    },
+    {
+      "id": "branch-004",
+      "input": "山田商事 大阪支社",
+      "expected": {
+        "coreName": "山田商事",
+        "corporateType": null,
+        "position": "none",
+        "branchName": "大阪支社"
+      },
+      "tags": ["branch"],
+      "note": "法人格がなくても、空白の後なら切り離す"
+    },
+    {
+      "id": "branch-005",
+      "input": "株式会社山田東京支店",
+      "expected": {
+        "coreName": "山田東京支店",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "切れ目がわからないものは切り離さない"
+    },
+    {
+      "id": "branch-006",
+      "input": "山田商事東京支店",
+      "expected": {
+        "coreName": "山田商事東京支店",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "法人格も空白もなければ切り離さない"
+    },
+    {
+      "id": "branch-007",
+      "input": "株式会社 東京支店",
+      "expected": {
+        "coreName": "東京支店",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "本体がなくなるなら切り離さない"
+    },
+    {
+      "id": "branch-008",
+      "input": "山田商事 東京 支店",
+      "expected": {
+        "coreName": "山田商事",
+        "corporateType": null,
+        "position": "none",
+        "branchName": "東京支店"
+      },
+      "tags": ["branch"],
+      "note": "語だけが離れているときは、前の語までを支店名とする"
+    },
+    {
+      "id": "branch-009",
+      "input": "山田 支店",
+      "expected": {
+        "coreName": "山田支店",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "語の前に支店の名前がなく、残りの本体もない"
+    },
+    {
+      "id": "branch-010",
+      "input": "山田商事 本社",
+      "expected": {
+        "coreName": "山田商事",
+        "corporateType": null,
+        "position": "none",
+        "branchName": "本社"
+      },
+      "tags": ["branch"],
+      "note": "本社・本店・本部は語だけでも支店名とする"
+    },
+    {
+      "id": "branch-011",
+      "input": "山田株式会社本社",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "branchName": "本社"
+      },
+      "tags": ["branch"],
+      "note": "途中の法人格の後が語だけ"
+    },
+    {
+      "id": "branch-012",
+      "input": "株式会社山田 日本社",
+      "expected": {
+        "coreName": "山田日本社",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "日本社 を 本社 と取り違えない"
+    },
+    {
+      "id": "branch-013",
+      "input": "山田(株) 東京 第二営業所",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "branchName": "東京第二営業所"
+      },
+      "tags": ["branch"],
+      "note": "途中の法人格があれば、空白よりそちらを切れ目とする"
+    },
+    {
+      "id": "branch-014",
+      "input": "山田(株)川崎工場",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "branchName": "川崎工場"
+      },
+      "tags": ["branch"],
+      "note": "工場は途中の法人格の後なら切り離す"
+    },
+    {
+      "id": "branch-015",
+      "input": "株式会社山田 製材工場",
+      "expected": {
+        "coreName": "山田製材工場",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "工場は空白だけでは切り離さない"
+    },
+    {
+      "id": "branch-016",
+      "input": "もとひら合同会社不動産鑑定士一級建築士事務所",
+      "expected": {
+        "coreName": "もとひら合同会社不動産鑑定士一級建築士事務所",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "事務所は社名の一部のことが多いので切り離さない"
+    },
+    {
+      "id": "branch-017",
+      "input": "サンエース株式会社札幌",
+      "expected": {
+        "coreName": "サンエース株式会社札幌",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "途中の法人格の後が支店などの語で終わらない"
+    },
+    {
+      "id": "branch-018",
+      "input": "山田(株)・東京支店",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "branchName": "東京支店"
+      },
+      "tags": ["branch"],
+      "note": "切れ目の区切りは支店名から除く"
+    },
+    {
+      "id": "branch-019",
+      "input": "山田商事 - 東京支店",
+      "expected": {
+        "coreName": "山田商事",
+        "corporateType": null,
+        "position": "none",
+        "branchName": "東京支店"
+      },
+      "tags": ["branch"],
+      "note": "切れ目の区切りは本体からも除く"
+    },
+    {
+      "id": "branch-020",
+      "input": "ｶ)ﾔﾏﾀﾞ ﾄｳｷﾖｳｼﾃﾝ",
+      "expected": {
+        "coreName": "ヤマダ",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": "トウキヨウシテン"
+      },
+      "tags": ["branch"],
+      "note": "全銀形式で、空白の後の支店名"
+    },
+    {
+      "id": "branch-021",
+      "input": "ﾔﾏﾀﾞ(ﾆｼ)ｼﾃﾝ",
+      "expected": {
+        "coreName": "ヤマダ(ニシ)シテン",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "括弧の中の シ) を合資会社と取り違えない"
+    },
+    {
+      "id": "branch-022",
+      "input": "ABC Co., Ltd. 東京支店",
+      "expected": {
+        "coreName": "ABC",
+        "corporateType": "Co.,Ltd.",
+        "position": "suffix",
+        "branchName": "東京支店"
+      },
+      "tags": ["branch"],
+      "note": "英語の法人格の後の支店名"
+    },
+    {
+      "id": "branch-023",
+      "input": "ABCリミテッド日本支店",
+      "expected": {
+        "coreName": "ABC",
+        "corporateType": "Ltd.",
+        "position": "suffix",
+        "branchName": "日本支店"
+      },
+      "tags": ["branch"],
+      "note": "外国会社の表記の後の支店名"
+    },
+    {
+      "id": "branch-024",
+      "input": "山田株式會社東京營業所",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "branchName": "東京營業所"
+      },
+      "tags": ["branch"],
+      "note": "旧字体の法人格と語。支店名の字は元のまま"
+    },
+    {
+      "id": "branch-025",
+      "input": "𠮷田商會 東京支店",
+      "expected": {
+        "key": "吉田商会",
+        "coreName": "𠮷田商會",
+        "corporateType": null,
+        "position": "none",
+        "branchName": "東京支店"
+      },
+      "tags": ["branch"],
+      "note": "本体にサロゲートペアがあっても位置がずれない"
+    },
+    {
+      "id": "branch-026",
+      "input": "農業生産法人株式会社未来農産",
+      "expected": {
+        "key": "未来農産",
+        "coreName": "未来農産",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "法人格の前に付く 農業生産法人 は法人格と一緒に取り除く"
+    },
+    {
+      "id": "branch-027",
+      "input": "農地所有適格法人(有)アグリ",
+      "expected": {
+        "coreName": "アグリ",
+        "corporateType": "有限会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "農地所有適格法人 と略記"
     }
   ]
 }
