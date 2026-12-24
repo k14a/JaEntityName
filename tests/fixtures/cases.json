@@ -2631,6 +2631,246 @@
       },
       "tags": ["branch"],
       "note": "法人格の前に付く 農業法人"
+    },
+    {
+      "id": "userdict-001",
+      "input": "山田商店街委員会",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "委員会", "position": "suffix"}, {"name": "協会", "aliases": ["(協)"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "山田商店街",
+        "coreName": "山田商店街",
+        "corporateType": "委員会",
+        "position": "suffix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "独自の表記を末尾から取り出す"
+    },
+    {
+      "id": "userdict-002",
+      "input": "委員会山田",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "委員会", "position": "suffix"}, {"name": "協会", "aliases": ["(協)"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "委員会山田",
+        "coreName": "委員会山田",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "position が suffix の表記は先頭では探さない"
+    },
+    {
+      "id": "userdict-003",
+      "input": "山田（協）",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "委員会", "position": "suffix"}, {"name": "協会", "aliases": ["(協)"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "山田",
+        "coreName": "山田",
+        "corporateType": "協会",
+        "position": "suffix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "追加した別表記は name を正規形として返す"
+    },
+    {
+      "id": "userdict-004",
+      "input": "一般社団法人山田協会",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "委員会", "position": "suffix"}, {"name": "協会", "aliases": ["(協)"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "山田協会",
+        "coreName": "山田協会",
+        "corporateType": "一般社団法人",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "先頭の組み込みの法人格を先に取り出す"
+    },
+    {
+      "id": "userdict-005",
+      "input": "山田協会東京支部",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "委員会", "position": "suffix"}, {"name": "協会", "aliases": ["(協)"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "山田協会東京支部",
+        "coreName": "山田協会東京支部",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "支部は支店名として扱わない"
+    },
+    {
+      "id": "userdict-006",
+      "input": "山田協会東京支店",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "委員会", "position": "suffix"}, {"name": "協会", "aliases": ["(協)"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "山田",
+        "coreName": "山田",
+        "corporateType": "協会",
+        "position": "suffix",
+        "branchName": "東京支店"
+      },
+      "tags": ["user-dictionary"],
+      "note": "追加した表記も途中の法人格として支店名の切れ目になる"
+    },
+    {
+      "id": "userdict-007",
+      "input": "カブシキガイシャヤマダ",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "株式会社", "aliases": ["カブシキガイシャ", "㊑"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "カブシキガイシヤヤマダ",
+        "coreName": "カブシキガイシャヤマダ",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "今ある法人格に足した別表記にだけ position が効く"
+    },
+    {
+      "id": "userdict-008",
+      "input": "ヤマダカブシキガイシャ",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "株式会社", "aliases": ["カブシキガイシャ", "㊑"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "ヤマダ",
+        "coreName": "ヤマダ",
+        "corporateType": "株式会社",
+        "position": "suffix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "今ある法人格に別表記を足す"
+    },
+    {
+      "id": "userdict-009",
+      "input": "株式会社ヤマダ",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "株式会社", "aliases": ["カブシキガイシャ", "㊑"], "position": "suffix"}]}}
+      },
+      "expected": {
+        "key": "ヤマダ",
+        "coreName": "ヤマダ",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "別表記を足しても、正規形そのものの規則（先頭でも探す）は変わらない"
+    },
+    {
+      "id": "userdict-010",
+      "input": "山田インク",
+      "options": {
+        "userDictionary": {"exclude": ["インク"]}
+      },
+      "expected": {
+        "key": "山田インク",
+        "coreName": "山田インク",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "組み込みの表記を除外する"
+    },
+    {
+      "id": "userdict-011",
+      "input": "山田 Inc.",
+      "options": {
+        "userDictionary": {"exclude": ["インク"]}
+      },
+      "expected": {
+        "key": "山田",
+        "coreName": "山田",
+        "corporateType": "Inc.",
+        "position": "suffix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "除外するのは書いた表記だけで、同じ法人格のほかの表記は残る"
+    },
+    {
+      "id": "userdict-012",
+      "input": "㈱山田",
+      "options": {
+        "userDictionary": {"exclude": ["㈱"]}
+      },
+      "expected": {
+        "key": "株山田",
+        "coreName": "(株)山田",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "除外する表記も正規化してから照合する"
+    },
+    {
+      "id": "userdict-013",
+      "input": "Yamada LLC",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "LLC", "wordBoundary": true}]}}
+      },
+      "expected": {
+        "key": "Yamada",
+        "coreName": "Yamada",
+        "corporateType": "LLC",
+        "position": "suffix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "組み込みの表記と重なれば利用者のものを使う（組み込みでは 合同会社）"
+    },
+    {
+      "id": "userdict-014",
+      "input": "ヤマダ（イイン",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "委員会", "zengin": ["ｲｲﾝ"]}]}}
+      },
+      "expected": {
+        "key": "ヤマダ",
+        "coreName": "ヤマダ",
+        "corporateType": "委員会",
+        "position": "suffix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "zengin から a)・(a・(a) を作る"
+    },
+    {
+      "id": "userdict-015",
+      "input": "インク山田",
+      "options": {
+        "userDictionary": {"include": {"types": [{"name": "インク"}]}, "exclude": ["インク"]}
+      },
+      "expected": {
+        "key": "山田",
+        "coreName": "山田",
+        "corporateType": "インク",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["user-dictionary"],
+      "note": "除外した後で足すので、同じ表記を違う規則で足し直せる"
     }
   ]
 }

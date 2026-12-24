@@ -31,8 +31,9 @@ public static class EntityNameNormalizer {
         // 旧字体の法人格（株式會社 など）も見つかるよう、照合には異体字を揃えた文字列を使う（文字数は同じ）
         var matchText = VariantChars.Default.FoldForMatching(text);
 
+        var corporateTypes = options.UserDictionary?.CorporateTypes ?? CorporateTypeDictionary.Default;
         string? branchName = null;
-        if (BranchRules.Default.FindSplit(text, wordBreaks, matchText, CorporateTypeDictionary.Default) is var (headLength, branchStart)) {
+        if (BranchRules.Default.FindSplit(text, wordBreaks, matchText, corporateTypes) is var (headLength, branchStart)) {
             branchName = text[branchStart..];
             text = text[..headLength];
             matchText = matchText[..headLength];
@@ -40,7 +41,7 @@ public static class EntityNameNormalizer {
         }
 
         // 外国会社の Limited などは、空白を除いた位置を使って語の途中（Unlimited）と区別する
-        var corporateType = CorporateTypeDictionary.Default.Extract(text, wordBreaks, matchText);
+        var corporateType = corporateTypes.Extract(text, wordBreaks, matchText);
         var coreName = corporateType.CoreName;
         var key = VariantChars.Default.Fold(coreName, options.UnifyNameVariants);
         // 長音の代わりのハイフンはカナのルールで扱うので、記号はカナの統一の後で消す
@@ -58,12 +59,18 @@ public static class EntityNameNormalizer {
             BranchName: branchName);
     }
 
+    // 法人格の表記を、Normalize が照合に使う文字列と同じ形にする（㈱ → (株)、株式會社 → 株式会社）
+    internal static string NormalizeNotation(string notation) {
+        var (text, _) = RemoveWhitespace(notation.Normalize(NormalizationForm.FormKC));
+        return VariantChars.Default.FoldForMatching(SymbolRules.Default.Unify(text));
+    }
+
     // InvariantGlobalization が有効な環境（Linux で ICU なしなど）では
     // string.Normalize が何もせず入力を返すため、黙って誤ったキーを作らないよう検出して止める。
     private static readonly bool NormalizationAvailable =
         "\uFF21".Normalize(NormalizationForm.FormKC) == "A";
 
-    private static void EnsureNormalizationAvailable() {
+    internal static void EnsureNormalizationAvailable() {
         if (!NormalizationAvailable) {
             throw new PlatformNotSupportedException(
                 "Unicode NFKC normalization is not available. " +

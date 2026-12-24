@@ -5,6 +5,11 @@
 
 ## [未リリース]
 
+### 追加
+
+- ユーザー辞書（`UserDictionary`、`EntityNameOptions.UserDictionary`）：組み込みの法人格の辞書に独自の表記を足し、使わない表記を除外する
+- 法人格の辞書の JSON スキーマ `schemas/corporate-types.schema.json`（パッケージにも同梱）
+
 ## [0.2.0] - 2026-12-24
 
 ### 追加

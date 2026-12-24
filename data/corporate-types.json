@@ -1,4 +1,5 @@
 {
+  "$schema": "../schemas/corporate-types.schema.json",
   "version": 1,
   "description": "法人格の辞書。NFKC 正規化と空白の除去をした後の企業名から、先頭または末尾の法人格を最長一致で取り出す。",
   "semantics": [

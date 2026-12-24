@@ -57,10 +57,30 @@ internal static class SharedCases {
                 "removeProlongedSoundMarks" => result with { RemoveProlongedSoundMarks = prop.Value.GetBoolean() },
                 "removeSymbols" => result with { RemoveSymbols = prop.Value.GetBoolean() },
                 "unifyNameVariants" => result with { UnifyNameVariants = prop.Value.GetBoolean() },
+                "userDictionary" => result with { UserDictionary = ParseUserDictionary(prop.Value) },
                 _ => throw new InvalidOperationException($"Unknown option '{prop.Name}' in cases.json."),
             };
         }
 
         return result;
+    }
+
+    private static UserDictionary ParseUserDictionary(JsonElement value) {
+        string? include = null;
+        string? exclude = null;
+        foreach (var prop in value.EnumerateObject()) {
+            switch (prop.Name) {
+                case "include":
+                    include = prop.Value.GetRawText();
+                    break;
+                case "exclude":
+                    exclude = string.Join('\n', prop.Value.EnumerateArray().Select(e => e.GetString()));
+                    break;
+                default:
+                    throw new InvalidOperationException($"Unknown userDictionary field '{prop.Name}' in cases.json.");
+            }
+        }
+
+        return UserDictionary.Parse(include, exclude);
     }
 }
