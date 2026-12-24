@@ -46,9 +46,11 @@ internal sealed class Evaluator {
 
             var result = EntityNameNormalizer.Normalize(record.Name);
             var text = Prepare(record.Name);
+            // 切り離した支店名は、法人格の表記に含めない（支店名との間に区切りの記号が残ることがある）
+            var head = result.BranchName is null ? text : text[..(text.Length - result.BranchName.Length)];
             var notation = result.Position switch {
-                CorporateTypePosition.Prefix => text[..(text.Length - result.CoreName.Length)],
-                CorporateTypePosition.Suffix => text[result.CoreName.Length..],
+                CorporateTypePosition.Prefix => head[..(head.Length - result.CoreName.Length)],
+                CorporateTypePosition.Suffix => head[result.CoreName.Length..],
                 _ => string.Empty,
             };
             this.Entities.Add(new EvaluatedEntity(record, text, notation, result));

@@ -100,10 +100,10 @@ internal sealed class BranchRules {
             return null;
         }
 
-        var p = PreviousBreak(wordBreaks, text.Length);
+        var p = PreviousBreak(text, wordBreaks, text.Length);
         // 東京 支店 のように語だけが離れているときは、その前の語までを支店名とする
         if (p > 0 && words.Any(w => !w.Standalone && w.Text.Length == text.Length - SkipSeparators(text, p))) {
-            p = PreviousBreak(wordBreaks, p);
+            p = PreviousBreak(text, wordBreaks, p);
         }
 
         if (p <= 0) {
@@ -124,10 +124,11 @@ internal sealed class BranchRules {
         return headLength == 0 || corporateTypes.IsNotation(matchText[..headLength]) ? null : (headLength, branchStart);
     }
 
-    // end より前で、最後に空白があった位置。なければ 0
-    private static int PreviousBreak(bool[] wordBreaks, int end) {
+    // end より前で、最後に空白があった位置。なければ 0。
+    // 英語の語の間の空白（ABC International）は、本体と支店名の切れ目とみなさない
+    private static int PreviousBreak(string text, bool[] wordBreaks, int end) {
         for (var i = end - 1; i > 0; i--) {
-            if (wordBreaks[i]) {
+            if (wordBreaks[i] && !(char.IsAsciiLetterOrDigit(text[i - 1]) && char.IsAsciiLetterOrDigit(text[i]))) {
                 return i;
             }
         }

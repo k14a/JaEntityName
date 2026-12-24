@@ -2364,7 +2364,7 @@
         "branchName": "本社"
       },
       "tags": ["branch"],
-      "note": "本社・本店・本部は語だけでも支店名とする"
+      "note": "本社・本店は語だけでも支店名とする"
     },
     {
       "id": "branch-011",
@@ -2571,6 +2571,66 @@
       },
       "tags": ["branch"],
       "note": "農地所有適格法人 と略記"
+    },
+    {
+      "id": "branch-028",
+      "input": "株式会社ABC International日本本社",
+      "expected": {
+        "coreName": "ABCInternational日本本社",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "英語の語の間の空白は切れ目としない"
+    },
+    {
+      "id": "branch-029",
+      "input": "ABC Bank 東京支店",
+      "expected": {
+        "coreName": "ABCBank",
+        "corporateType": null,
+        "position": "none",
+        "branchName": "東京支店"
+      },
+      "tags": ["branch"],
+      "note": "英字と和文の間の空白は切れ目とする"
+    },
+    {
+      "id": "branch-030",
+      "input": "北海道税理士会 札幌中支部",
+      "expected": {
+        "coreName": "北海道税理士会札幌中支部",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "支部は別の法人のことが多いので切り離さない"
+    },
+    {
+      "id": "branch-031",
+      "input": "山田工業株式会社労働組合大阪支部",
+      "expected": {
+        "coreName": "山田工業株式会社労働組合大阪支部",
+        "corporateType": null,
+        "position": "none",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "途中の法人格の後でも支部は切り離さない"
+    },
+    {
+      "id": "branch-032",
+      "input": "農業法人株式会社山田",
+      "expected": {
+        "coreName": "山田",
+        "corporateType": "株式会社",
+        "position": "prefix",
+        "branchName": null
+      },
+      "tags": ["branch"],
+      "note": "法人格の前に付く 農業法人"
     }
   ]
 }

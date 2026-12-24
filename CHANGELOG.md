@@ -5,13 +5,15 @@
 
 ## [未リリース]
 
+## [0.2.0] - 2026-12-24
+
 ### 追加
 
 - 比較用キーの異体字の統一（`會`→`会`、`髙`→`高`、`﨑`→`崎` など）。異体字セレクタも除く。ルールは `data/variant-chars.json`
 - オプション `EntityNameOptions.UnifyNameVariants`（既定 `false`）：使い分けられることのある異体字（`嶋`→`島`、`舘`→`館`、`龍`→`竜` など）も揃える
 - 旧字体の法人格（`株式會社`・`合名會社` など）の取り出し
 - 支店・営業所などの切り離し（`BranchName`）と、その前にある途中の法人格の取り出し（`山田(株)東京支店`）。途中の法人格か空白で切れ目がわかるときだけ切り離す。ルールは `data/branch-rules.json`
-- 法人格の前に付く 農業生産法人・農地所有適格法人 を、法人格と一緒に取り除く（`農業生産法人株式会社…`）
+- 法人格の前に付く 農業生産法人・農地所有適格法人・農業法人 を、法人格と一緒に取り除く（`農業生産法人株式会社…`）
 
 ### 変更
 
@@ -39,5 +41,6 @@
 - 異体字の統一（`髙`→`高` など）
 - Python 版
 
-[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.1.0...HEAD
+[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/k14a/JaEntityName/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/k14a/JaEntityName/releases/tag/v0.1.0
