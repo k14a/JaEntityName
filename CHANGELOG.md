@@ -5,6 +5,8 @@
 
 ## [未リリース]
 
+## [0.3.0] - 2026-12-24
+
 ### 追加
 
 - ユーザー辞書（`UserDictionary`、`EntityNameOptions.UserDictionary`）：組み込みの法人格の辞書に独自の表記を足し、使わない表記を除外する
@@ -46,6 +48,7 @@
 - 異体字の統一（`髙`→`高` など）
 - Python 版
 
-[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.2.0...HEAD
+[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/k14a/JaEntityName/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/k14a/JaEntityName/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/k14a/JaEntityName/releases/tag/v0.1.0

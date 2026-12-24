@@ -6,7 +6,7 @@
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
 > NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、支店名の切り離し、カナと異体字の統一を行います（C# 版のみ）。
-> v0.2 で異体字の統一と支店名の切り離しを追加しました。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
+> v0.3 で、法人格の表記を利用者が足したり除外したりできるユーザー辞書を追加しました。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
 
 ## インストール（C#）
 
@@ -17,7 +17,7 @@ NuGet.org には公開していません。[GitHub Release](https://github.com/k
 
 ```sh
 dotnet nuget add source ~/nuget-local --name local
-dotnet add package JaEntityName --version 0.2.0
+dotnet add package JaEntityName --version 0.3.0
 ```
 
 対象は .NET 8 と .NET 10 です。
