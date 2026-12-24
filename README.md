@@ -5,8 +5,8 @@
 
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
-> v0.1 は NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、カナの統一を行います（C# 版のみ）。
-> v0.2 に向けて、develop には異体字の統一と支店名の切り離しを追加しました。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
+> NFKC 正規化、空白の除去、記号の整理、法人格の取り出し、支店名の切り離し、カナと異体字の統一を行います（C# 版のみ）。
+> v0.2 で異体字の統一と支店名の切り離しを追加しました。変更点は [CHANGELOG.md](CHANGELOG.md) を見てください。
 
 ## インストール（C#）
 
@@ -17,7 +17,7 @@ NuGet.org には公開していません。[GitHub Release](https://github.com/k
 
 ```sh
 dotnet nuget add source ~/nuget-local --name local
-dotnet add package JaEntityName --version 0.1.0
+dotnet add package JaEntityName --version 0.2.0
 ```
 
 対象は .NET 8 と .NET 10 です。
@@ -55,7 +55,7 @@ var result = EntityNameNormalizer.Normalize("株式会社エー・ビー・シ�
 | `株式会社山田 東京支店` | `山田` | `東京支店` |
 | `株式会社山田東京支店` | `山田東京支店` | `null`（切れ目がわからない） |
 
-対象の語は `data/branch-rules.json` にあります。
+対象の語は `data/branch-rules.json` にあります。支部・本部は、組合や団体では別の法人であることが多いので切り離しません。
 
 ### オプション
 
@@ -110,7 +110,7 @@ dotnet test --solution dotnet/JaEntityName.slnx
 
 - v0.1：NFKC、法人格、カナの統一
 - v0.2：異体字、支店名の切り離し
-- v0.3 以降：別名辞書
+- v0.3 以降：利用者が辞書に項目を足す仕組み、別名辞書
 
 ## ライセンス
 

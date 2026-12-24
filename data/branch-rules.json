@@ -8,18 +8,19 @@
     "まず途中の法人格を探す（山田(株)東京支店）。入力を位置 p で前後に分け、前の部分の末尾から法人格を取り出せて（corporate-types.json の規則で position が suffix になり）、後ろの部分が words のどれかで終わる p のうち、最も後ろのものを切れ目とする。",
     "ただし、取り出した法人格の表記の ( と ) の数が合わない場合は切れ目としない（ヤマダ(ニシ)シテン の シ) を合資会社と取り違えないため）。",
     "途中の法人格がなければ、最後の空白の位置を切れ目とする（株式会社山田 東京支店）。このときは afterSpace が true の語だけを使う。後ろの部分が語そのもの（東京 支店 の 支店）なら、1つ前の空白の位置を切れ目とする。ただし standalone が true の語（本店 など）は、語そのものでもそこを切れ目とする。",
+    "両側がどちらも ASCII の英数字（A-Z・a-z・0-9）の空白は、英語の語の区切りなので、空白の位置として使わない（ABC International日本本社 を ABC で切らないため）。",
     "空白の位置で切るときは、前の部分が空か、法人格の表記だけになるなら切り離さない（株式会社 東京支店）。",
     "切れ目がわからないものは推測しない（株式会社山田東京支店 は切り離さない）。",
     "切れ目の両側の端にある区切り（・ , ‐ /）は、本体からも支店名からも除く。",
     "切り離した後の前の部分から、corporate-types.json の規則で法人格を取り出す。",
-    "工場・事業所 などは、空白だけでは社名の一部（山田 製材工場）と区別できないので、afterSpace を false にする。事務所・センター・店 は途中の法人格の後でも社名の一部のことが多いので、入れない。"
+    "工場・事業所 などは、空白だけでは社名の一部（山田 製材工場）と区別できないので、afterSpace を false にする。事務所・センター・店 は途中の法人格の後でも社名の一部のことが多いので、入れない。",
+    "支部・本部 は、組合や団体では別の法人であることが多く（北海道税理士会 札幌中支部）、切り離すと本部や別の支部と同じキーになるので、入れない。"
   ],
   "words": [
     {"text": "支店", "afterSpace": true, "standalone": false},
     {"text": "支社", "afterSpace": true, "standalone": false},
     {"text": "支所", "afterSpace": true, "standalone": false},
     {"text": "支局", "afterSpace": true, "standalone": false},
-    {"text": "支部", "afterSpace": true, "standalone": false},
     {"text": "営業所", "afterSpace": true, "standalone": false},
     {"text": "出張所", "afterSpace": true, "standalone": false},
     {"text": "駐在所", "afterSpace": true, "standalone": false},
@@ -27,7 +28,6 @@
     {"text": "駐在事務所", "afterSpace": true, "standalone": false},
     {"text": "本店", "afterSpace": true, "standalone": true},
     {"text": "本社", "afterSpace": true, "standalone": true},
-    {"text": "本部", "afterSpace": true, "standalone": true},
     {"text": "工場", "afterSpace": false, "standalone": false},
     {"text": "事業所", "afterSpace": false, "standalone": false},
 
