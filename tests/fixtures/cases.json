@@ -2224,6 +2224,27 @@
       },
       "tags": ["variant", "kana"],
       "note": "カナの統一と合わせて働く"
+    },
+    {
+      "id": "variant-022",
+      "input": "龍瀧檜槇商店",
+      "expected": {
+        "key": "龍瀧檜槇商店"
+      },
+      "tags": ["variant"],
+      "note": "旧字体でも、使い分けの多い龍・瀧・檜・槇は既定では揃えない"
+    },
+    {
+      "id": "variant-023",
+      "input": "龍瀧檜槇商店",
+      "options": {
+        "unifyNameVariants": true
+      },
+      "expected": {
+        "key": "竜滝桧槙商店"
+      },
+      "tags": ["variant"],
+      "note": "オプションで龍・瀧・檜・槇を揃える"
     }
   ]
 }
