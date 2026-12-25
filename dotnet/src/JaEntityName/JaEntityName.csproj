@@ -6,17 +6,9 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>JaEntityName</PackageId>
-    <Version>0.4.0</Version>
-    <Authors>k14a</Authors>
-    <Copyright>Copyright (c) k14a</Copyright>
     <Description>日本の企業名・法人名を照合や名寄せのための比較用キーに正規化するライブラリ</Description>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>japanese;company-name;normalization;entity-resolution</PackageTags>
-    <RepositoryUrl>https://github.com/k14a/JaEntityName</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/k14a/JaEntityName</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>https://github.com/k14a/JaEntityName/blob/main/CHANGELOG.md</PackageReleaseNotes>
 
     <!-- SourceLink（.NET 8 以降の SDK に同梱）でソースの場所を埋め込み、シンボルは .snupkg に分ける -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

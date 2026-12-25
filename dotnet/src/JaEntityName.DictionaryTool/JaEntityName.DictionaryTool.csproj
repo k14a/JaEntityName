@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- CSV/TSV からユーザー辞書の追加辞書（JSON）を作るコマンド。dotnet tool として配布する -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>JaEntityName.DictionaryTool</RootNamespace>
+    <!-- net8.0 用と net10.0 用のほか、間のバージョンのランタイムでも動かす -->
+    <RollForward>Major</RollForward>
+
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>ja-entity-name-dict</ToolCommandName>
+    <PackageId>JaEntityName.DictionaryTool</PackageId>
+    <Description>JaEntityName のユーザー辞書（追加辞書の JSON）を CSV/TSV から作るコマンド</Description>
+    <PackageTags>japanese;company-name;normalization;dictionary</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../JaEntityName/JaEntityName.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="JaEntityName.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/JaEntityName/JaEntityName.csproj" />
+    <ProjectReference Include="../../src/JaEntityName.DictionaryTool/JaEntityName.DictionaryTool.csproj" />
   </ItemGroup>
 
   <ItemGroup>
