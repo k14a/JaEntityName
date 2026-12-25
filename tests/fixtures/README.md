@@ -1,8 +1,8 @@
 # tests/fixtures/
 
-`cases.json` は C# 版（xUnit）と Python 版（pytest）が共通で読み込むテストケースです。
+C# 版（xUnit）と Python 版（pytest）が共通で読み込むテストケースです。
 
-## 形式
+## cases.json
 
 ```json
 {
@@ -47,5 +47,20 @@
 
 `expected` に知らないフィールドがあるとテストは失敗します（綴り間違いを見逃さないため）。
 `id` が重複していても失敗します。
+
+## alias-cases.json
+
+別名辞書（C# は `AliasDictionary.Find`、Python は `AliasDictionary.find`）の共通のテストケースです。
+`dictionary` に別名辞書の JSON そのものを 1 つ書き、すべてのケースで使います。
+
+| フィールド | 必須 | 説明 |
+| --- | --- | --- |
+| `id` | ○ | 一意な ID。 |
+| `input` | ○ | 探す名前。 |
+| `options` | | `cases.json` の `options` と同じ。辞書の名前にも使います。 |
+| `expected` | ○ | 見つかる会社の `name` の配列（順番も比べます）。 |
+| `note` | | 補足。 |
+
+## 言語による名前の違い
 
 Python 版のオプションとフィールドの名前は、同じ語をスネークケースにしたものです（`removeSymbols` → `remove_symbols`）。

@@ -18,8 +18,8 @@
 
   <ItemGroup>
     <!-- 両言語共通のテストケース -->
-    <None Include="$(RepoRoot)/tests/fixtures/cases.json"
-          Link="fixtures/cases.json"
+    <None Include="$(RepoRoot)/tests/fixtures/*.json"
+          Link="fixtures/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
