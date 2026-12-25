@@ -19,7 +19,8 @@
   - テストケースと評価の文書にあった個人名を架空の名前に替えた
   - SECURITY.md・CONTRIBUTING.md を追加し、テストケースの法人名の出典を書いた
 - [ ] develop を main にマージする
-- [ ] Actions のログに公開して困るものがないか確かめる
+- [x] Actions のログに公開して困るものがないか確かめる（2026-12-25）
+  - 103 回の実行（217 ジョブ）のログを、認証情報・メールアドレス・個人名で検索し、見つからなかった
 - [ ] リポジトリの説明文に Python を足し、topics を付ける
 - [ ] public にする
 - [ ] main と develop のブランチ保護と、脆弱性の非公開の報告（Private vulnerability reporting）を有効にする
