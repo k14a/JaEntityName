@@ -1,0 +1,15 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- 配布するパッケージに共通の情報。バージョンは python/pyproject.toml と揃える -->
+  <PropertyGroup>
+    <Version>0.4.0</Version>
+    <Authors>k14a</Authors>
+    <Copyright>Copyright (c) k14a</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/k14a/JaEntityName</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/k14a/JaEntityName</PackageProjectUrl>
+    <PackageReleaseNotes>https://github.com/k14a/JaEntityName/blob/main/CHANGELOG.md</PackageReleaseNotes>
+  </PropertyGroup>
+</Project>

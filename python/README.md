@@ -48,6 +48,7 @@ result = normalize("山田商店街委員会", options)
 
 片方だけでも使えます（`UserDictionary.load(exclude_path="exclude.txt")`）。文字列から読むときは `UserDictionary.parse` を使います。
 内容に誤りがあれば `UserDictionaryError`（`ValueError` の一種）を投げます。
+CSV/TSV から追加辞書を作るコマンド（.NET ツール `ja-entity-name-dict`）もあります。
 ファイルの書き方は C# 版と同じで、[リポジトリの README](https://github.com/k14a/JaEntityName#ユーザー辞書) にあります。
 
 ## C# 版との違い

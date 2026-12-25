@@ -125,6 +125,21 @@ var result = EntityNameNormalizer.Normalize("山田商店街委員会", options)
 - `CoreName` と `Key` が変わるので、突き合わせる名前にはどちらも同じ辞書を使ってください。
 - JSON スキーマは [schemas/corporate-types.schema.json](schemas/corporate-types.schema.json) です。パッケージの `schemas/` にも入っています。追加辞書の隣に置いて `$schema` に書くと、エディターで補完と検証ができます（`$schema` は省略できます）。
 
+#### CSV/TSV から作る
+
+追加辞書は、Excel などで作った CSV/TSV から `ja-entity-name-dict` コマンドで作ることもできます。作った JSON は Python 版でも使えます。
+
+```sh
+# GitHub Release の JaEntityName.DictionaryTool.<バージョン>.nupkg をダウンロードしたフォルダを指定する（.NET 8 以降）
+dotnet tool install --global JaEntityName.DictionaryTool --add-source ~/nuget-local
+
+ja-entity-name-dict template include.csv              # 見出しと記入例の入った雛形を作る
+ja-entity-name-dict check include.csv                 # 列の並びと内容を調べる
+ja-entity-name-dict convert include.csv include.json  # 調べてから、追加辞書の JSON を作る
+```
+
+列は `name`・`aliases`・`position`・`wordBoundary`・`zengin` の順です。書き方は [ツールの README](dotnet/src/JaEntityName.DictionaryTool/README.md) を見てください。
+
 `Key` には法人格を含めません。別の法人を区別したいときは `CorporateType` も合わせて比べてください（株式会社山田 と 有限会社山田 は同じ `Key` になります）。
 
 Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な環境では `PlatformNotSupportedException` を投げます。
@@ -152,7 +167,7 @@ result = normalize("株式会社エー・ビー・シー")
 data/              両言語で共有する正規化ルールの JSON
 schemas/           法人格の辞書（ユーザー辞書を含む）の JSON スキーマ
 tests/fixtures/    両言語で共有するテストケース（cases.json）
-dotnet/            C# 版（net8.0 / net10.0）
+dotnet/            C# 版（net8.0 / net10.0）と、CSV/TSV からユーザー辞書を作るコマンド
 python/            Python 版（3.11 以降）
 ```
 
@@ -178,9 +193,9 @@ ruff check . && ruff format --check . && mypy
 
 ### リリース
 
-1. `dotnet/src/JaEntityName/JaEntityName.csproj` の `Version`、`python/pyproject.toml` の `version`、`CHANGELOG.md` を更新し（両方の版を同じ番号にする）、develop から main にマージする
+1. `dotnet/src/Directory.Build.props` の `Version`、`python/pyproject.toml` の `version`、`CHANGELOG.md` を更新し（両方の版を同じ番号にする）、develop から main にマージする
 2. main に `v<バージョン>` のタグ（例：`v0.1.0`）を付けて push する
-3. GitHub Actions（`.github/workflows/release.yml`）がテストとパックを行い、`.nupkg`・`.snupkg`・`.whl`・`.tar.gz` を添付した Release を作る。タグとどちらかの版のバージョンが違うと失敗する
+3. GitHub Actions（`.github/workflows/release.yml`）がテストとパックを行い、`.nupkg`（ライブラリと辞書ツール）・`.snupkg`・`.whl`・`.tar.gz` を添付した Release を作る。タグとどちらかの版のバージョンが違うと失敗する
 
 ## ロードマップ
 
