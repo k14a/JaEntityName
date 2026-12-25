@@ -1353,9 +1353,9 @@
     },
     {
       "id": "corp-083",
-      "input": "相続財産法人　岩永　朝子",
+      "input": "相続財産法人　山田　太郎",
       "expected": {
-        "coreName": "岩永朝子",
+        "coreName": "山田太郎",
         "corporateType": "相続財産法人"
       },
       "tags": ["corporate-type"],

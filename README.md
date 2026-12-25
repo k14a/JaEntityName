@@ -1,7 +1,7 @@
 # JaEntityName
 
 日本の企業名・法人名を、照合や名寄せのための比較用キーに正規化するライブラリです。
-住所正規化ライブラリ JaAddress の姉妹編で、住所で候補を絞り込んだ後の企業名比較に使うことを想定しています。
+住所正規化ライブラリ [JaAddress](https://github.com/k14a/JaAddress) の姉妹編で、住所で候補を絞り込んだ後の企業名比較に使うことを想定しています。
 
 範囲は「正規化」に限ります。類似度の計算は既存のライブラリに任せてください。
 
@@ -215,6 +215,8 @@ python/            Python 版（3.11 以降）
 
 ## 開発
 
+不具合の報告や変更の提案は [CONTRIBUTING.md](CONTRIBUTING.md) を、脆弱性の報告は [SECURITY.md](SECURITY.md) を見てください。
+
 .NET 10 SDK が必要です。
 
 ```sh
@@ -250,4 +252,4 @@ ruff check . && ruff format --check . && mypy
 
 ## ライセンス
 
-MIT
+[MIT](LICENSE)
