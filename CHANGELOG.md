@@ -5,7 +5,11 @@
 
 ## [未リリース]
 
-## [0.4.0] - 2026-12-24
+### 追加
+
+- CSV/TSV からユーザー辞書の追加辞書（JSON）を作るコマンド `ja-entity-name-dict`（.NET ツール `JaEntityName.DictionaryTool`）。雛形の作成（`template`）、列の並びと内容の検査（`check`）、変換（`convert`）ができる
+
+## [0.4.0] - 2026-12-25
 
 C# 版の動作は v0.3.0 と同じ。
 
