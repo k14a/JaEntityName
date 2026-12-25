@@ -5,6 +5,14 @@
 
 ## [未リリース]
 
+## [0.4.0] - 2026-12-24
+
+C# 版の動作は v0.3.0 と同じ。
+
+### 追加
+
+- Python 版（`ja-entity-name`、import 名 `ja_entity_name`、Python 3.11 以降）。C# 版 v0.3.0 と同じルールで、同じ結果を返す。wheel と sdist を GitHub Release に添付する
+
 ## [0.3.0] - 2026-12-24
 
 ### 追加
@@ -48,7 +56,8 @@
 - 異体字の統一（`髙`→`高` など）
 - Python 版
 
-[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.3.0...HEAD
+[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/k14a/JaEntityName/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/k14a/JaEntityName/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/k14a/JaEntityName/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/k14a/JaEntityName/releases/tag/v0.1.0
