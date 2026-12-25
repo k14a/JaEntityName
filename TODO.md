@@ -2,7 +2,7 @@
 
 完了済みの TODO は [TODO_ARCHIVE.md](TODO_ARCHIVE.md) に移動する。
 
-## TODO: 別名辞書を読み込む仕組み（2026-12-25）
+## TODO: v0.6（別名辞書を読み込む仕組み）（2026-12-25）
 
 ### 背景
 
@@ -17,10 +17,11 @@
 
 ### 対応内容
 
-- [ ] C# 版と Python 版に別名辞書を追加する（PR #33、レビュー待ち）
+- [x] C# 版と Python 版に別名辞書を追加する（PR #33、2026-12-25 マージ済み）
   - スキーマは `schemas/entity-aliases.schema.json`、共通テストは `tests/fixtures/alias-cases.json`
-- [ ] `ja-entity-name-dict` に `--alias` を追加する（PR #33、レビュー待ち）
+- [x] `ja-entity-name-dict` に `--alias` を追加する（PR #33、2026-12-25 マージ済み）
 - [ ] v0.6.0 をリリースする（バージョンと CHANGELOG を更新）
+  - 残り：develop を main にマージし、`v0.6.0` のタグを付ける
 
 ## 今後の候補（未着手・やるかは未定）
 
