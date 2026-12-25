@@ -5,6 +5,10 @@
 
 ## [未リリース]
 
+## [0.5.0] - 2026-12-25
+
+ライブラリの動作は、C# 版・Python 版とも v0.4.0 と同じ。
+
 ### 追加
 
 - CSV/TSV からユーザー辞書の追加辞書（JSON）を作るコマンド `ja-entity-name-dict`（.NET ツール `JaEntityName.DictionaryTool`）。雛形の作成（`template`）、列の並びと内容の検査（`check`）、変換（`convert`）ができる
@@ -60,7 +64,8 @@ C# 版の動作は v0.3.0 と同じ。
 - 異体字の統一（`髙`→`高` など）
 - Python 版
 
-[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.4.0...HEAD
+[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/k14a/JaEntityName/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/k14a/JaEntityName/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/k14a/JaEntityName/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/k14a/JaEntityName/compare/v0.1.0...v0.2.0

@@ -2,7 +2,7 @@
 
 完了済みの TODO は [TODO_ARCHIVE.md](TODO_ARCHIVE.md) に移動する。
 
-## TODO: CSV/TSV からユーザー辞書を作るツール（2026-12-25）
+## TODO: v0.5（CSV/TSV からユーザー辞書を作るツール）（2026-12-25）
 
 ### 背景
 
@@ -17,10 +17,11 @@
 
 ### 対応内容
 
-- [x] `template`（雛形）・`check`（検査）・`convert`（変換）を実装する（2026-12-25）
-- [x] `release.yml` で、ツールの `.nupkg` も GitHub Release に添付する（2026-12-25）
+- [x] `template`（雛形）・`check`（検査）・`convert`（変換）を実装する（PR #30、2026-12-25 マージ済み）
+- [x] `release.yml` で、ツールの `.nupkg` も GitHub Release に添付する（PR #30、2026-12-25 マージ済み）
   - バージョンなど配布物に共通の情報は `dotnet/src/Directory.Build.props` に移した
-- [ ] リリースする（版は未定）
+- [ ] v0.5.0 をリリースする（バージョンと CHANGELOG を更新）
+  - 残り：develop を main にマージし、`v0.5.0` のタグを付ける
 
 ## 今後の候補（未着手・やるかは未定）
 

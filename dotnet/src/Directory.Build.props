@@ -3,7 +3,7 @@
 
   <!-- 配布するパッケージに共通の情報。バージョンは python/pyproject.toml と揃える -->
   <PropertyGroup>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <Authors>k14a</Authors>
     <Copyright>Copyright (c) k14a</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
