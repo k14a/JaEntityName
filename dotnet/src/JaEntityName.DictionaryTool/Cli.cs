@@ -14,17 +14,19 @@ internal static class Cli {
     public const int UsageError = 2;
 
     private const string Usage = """
-        CSV/TSV から JaEntityName のユーザー辞書（追加辞書の JSON）を作ります。
+        CSV/TSV から、JaEntityName で使う辞書の JSON を作ります。
+        何も付けなければ法人格の追加辞書（UserDictionary）、--alias を付けると別名辞書（AliasDictionary）です。
 
         使い方:
-          ja-entity-name-dict template <雛形.csv|.tsv> [--force]
+          ja-entity-name-dict template <雛形.csv|.tsv> [--alias] [--force]
               見出しと記入例の入った雛形を作る
-          ja-entity-name-dict check <表.csv|.tsv> [--encoding <文字コード>]
+          ja-entity-name-dict check <表.csv|.tsv> [--alias] [--encoding <文字コード>]
               列の並びと内容を調べる（ファイルは作らない）
-          ja-entity-name-dict convert <表.csv|.tsv> <辞書.json> [--encoding <文字コード>] [--force]
-              調べてから、追加辞書の JSON を作る
+          ja-entity-name-dict convert <表.csv|.tsv> <辞書.json> [--alias] [--encoding <文字コード>] [--force]
+              調べてから、辞書の JSON を作る
 
         オプション:
+          --alias      別名辞書を扱う
           --encoding   utf-8（既定）か shift_jis。UTF-16 は BOM があれば自動で読む
           --force      出力先のファイルがあれば上書きする
 
@@ -58,7 +60,7 @@ internal static class Cli {
     private static int Template(Arguments arguments, TextWriter output) {
         arguments.Expect(1, allowEncoding: false, allowForce: true);
         var path = arguments.Paths[0];
-        var template = DictionaryTable.CreateTemplate(DelimiterOf(path));
+        var template = arguments.Table.CreateTemplate(DelimiterOf(path));
 
         // Excel が UTF-8 と判断できるよう BOM を付ける
         Write(path, template, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), arguments.Force);
@@ -68,11 +70,11 @@ internal static class Cli {
 
     private static int Check(Arguments arguments, TextWriter output, TextWriter error) {
         arguments.Expect(1, allowEncoding: true, allowForce: false);
-        if (ReadTable(arguments, error) is not { } types) {
+        if (ReadTable(arguments, error) is not var (count, json)) {
             return InvalidContent;
         }
 
-        output.WriteLine($"{arguments.Paths[0]}: 誤りはありません（{types.Count} 件）。");
+        output.WriteLine($"{arguments.Paths[0]}: 誤りはありません（{count} 件）。");
         return Success;
     }
 
@@ -84,17 +86,17 @@ internal static class Cli {
             throw new UsageException($"{path}: 出力先の拡張子は .json にしてください。");
         }
 
-        if (ReadTable(arguments, error) is not { } types) {
+        if (ReadTable(arguments, error) is not var (count, json)) {
             return InvalidContent;
         }
 
-        Write(path, DictionaryTable.ToJson(types), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), arguments.Force);
-        output.WriteLine($"{path}: 追加辞書を作りました（{types.Count} 件）。");
+        Write(path, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), arguments.Force);
+        output.WriteLine($"{path}: 辞書を作りました（{count} 件）。");
         return Success;
     }
 
     /// <summary>表を読む。誤りがあればすべて書き出し、<see langword="null"/> を返す。</summary>
-    private static IReadOnlyList<DictionaryType>? ReadTable(Arguments arguments, TextWriter error) {
+    private static (int Count, string Json)? ReadTable(Arguments arguments, TextWriter error) {
         var path = arguments.Paths[0];
         var delimiter = DelimiterOf(path);
         string text;
@@ -107,13 +109,20 @@ internal static class Cli {
             return null;
         }
 
-        var (types, errors) = DictionaryTable.Read(text, delimiter);
+        var (count, json, errors) = arguments.Table.Convert(text, delimiter);
         if (errors.Count == 0) {
-            return types;
+            return (count, json);
         }
 
         foreach (var message in errors) {
             error.WriteLine($"{path}: {message}");
+        }
+
+        IDictionaryTable other = arguments.Alias ? CorporateTypeTable.Instance : AliasTable.Instance;
+        if (text.StartsWith(string.Join(delimiter, other.Columns), StringComparison.Ordinal)) {
+            error.WriteLine(arguments.Alias
+                ? "法人格の追加辞書の表のようです。--alias を外してください。"
+                : "別名辞書の表のようです。--alias を付けてください。");
         }
 
         return null;
@@ -135,16 +144,23 @@ internal static class Cli {
 
     private sealed class UsageException(string message) : Exception(message);
 
-    private sealed record Arguments(string Command, IReadOnlyList<string> Paths, Encoding Encoding, bool HasEncoding, bool Force) {
+    private sealed record Arguments(string Command, IReadOnlyList<string> Paths, Encoding Encoding, bool HasEncoding, bool Force, bool Alias) {
+        /// <summary>扱う辞書の種類に応じた表。</summary>
+        public IDictionaryTable Table => this.Alias ? AliasTable.Instance : CorporateTypeTable.Instance;
+
         public static Arguments Parse(IReadOnlyList<string> args) {
             var paths = new List<string>();
             var encoding = GetEncoding("utf-8");
             var hasEncoding = false;
             var force = false;
+            var alias = false;
             for (var i = 1; i < args.Count; i++) {
                 switch (args[i]) {
                     case "--force":
                         force = true;
+                        break;
+                    case "--alias":
+                        alias = true;
                         break;
                     case "--encoding":
                         if (++i >= args.Count) {
@@ -162,7 +178,7 @@ internal static class Cli {
                 }
             }
 
-            return new Arguments(args[0], paths, encoding, hasEncoding, force);
+            return new Arguments(args[0], paths, encoding, hasEncoding, force, alias);
         }
 
         public void Expect(int paths, bool allowEncoding, bool allowForce) {

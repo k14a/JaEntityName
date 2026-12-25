@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "JaEntityName 別名辞書",
+  "description": "利用者が用意する別名辞書（AliasDictionary）の形式。",
+  "type": "object",
+  "required": ["entities"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "version": {"description": "形式の版。省略時は 1。", "const": 1},
+    "description": {"description": "説明。読み込みには使わない。", "type": "string"},
+    "entities": {
+      "description": "会社の一覧。",
+      "type": "array",
+      "items": {"$ref": "#/definitions/entity"}
+    }
+  },
+  "definitions": {
+    "entity": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "会社を区別する ID。法人番号がおすすめ（社名が変わっても変わらない）。辞書の中で重ねられない。",
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "description": "代表の名前。照合の結果として返し、それ自体も探す。",
+          "$ref": "#/definitions/name"
+        },
+        "aliases": {
+          "description": "略称・旧社名などの別名。法人格を付けて書くと、違う法人格の名前とは一致しない。",
+          "type": "array",
+          "items": {"$ref": "#/definitions/name"}
+        }
+      }
+    },
+    "name": {
+      "type": "string",
+      "pattern": "[^ \\t\\r\\n\\f\\u000b\\u00a0\\u3000]"
+    }
+  }
+}

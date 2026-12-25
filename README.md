@@ -17,7 +17,7 @@ NuGet.org には公開していません。[GitHub Release](https://github.com/k
 
 ```sh
 dotnet nuget add source ~/nuget-local --name local
-dotnet add package JaEntityName --version 0.5.0
+dotnet add package JaEntityName --version 0.6.0
 ```
 
 対象は .NET 8 と .NET 10 です。
@@ -125,9 +125,49 @@ var result = EntityNameNormalizer.Normalize("山田商店街委員会", options)
 - `CoreName` と `Key` が変わるので、突き合わせる名前にはどちらも同じ辞書を使ってください。
 - JSON スキーマは [schemas/corporate-types.schema.json](schemas/corporate-types.schema.json) です。パッケージの `schemas/` にも入っています。追加辞書の隣に置いて `$schema` に書くと、エディターで補完と検証ができます（`$schema` は省略できます）。
 
-#### CSV/TSV から作る
+### 別名辞書
 
-追加辞書は、Excel などで作った CSV/TSV から `ja-entity-name-dict` コマンドで作ることもできます。作った JSON は Python 版でも使えます。
+`NTT` と `日本電信電話`、`日立造船` と `カナデビア` のように、正規化では揃わない略称や旧社名は、別名辞書で同じ会社とわかるようにします。
+辞書のデータはライブラリに入っていません。必要な会社だけを、利用者が用意します。
+
+別名辞書（例：`aliases.json`）は次の形の JSON です（`id` は架空の番号）。
+
+```json
+{
+  "$schema": "./entity-aliases.schema.json",
+  "entities": [
+    {"id": "1234567890123", "name": "カナデビア株式会社", "aliases": ["日立造船"]},
+    {"name": "日本電信電話株式会社", "aliases": ["NTT", "エヌ・ティ・ティ"]}
+  ]
+}
+```
+
+| プロパティ | 必須 | 内容 |
+| --- | --- | --- |
+| `id` | | 会社を区別する ID。社名が変わっても変わらない法人番号がおすすめ。同じ `id` は 2 回書けない |
+| `name` | ○ | 代表の名前。それ自体も探す |
+| `aliases` | | 略称・旧社名などの別名 |
+
+```csharp
+// 読み込みは 1 度だけにして、使い回す
+var aliases = AliasDictionary.Load("aliases.json");
+var found = aliases.Find("日立造船(株)");
+// found[0].Id   == "1234567890123"
+// found[0].Name == "カナデビア株式会社"
+```
+
+- `Find` は、`Key` が同じで `CorporateType` が食い違わない会社を返します。どちらかに法人格がなければ、食い違いとはみなしません。別名を法人格なしで書けば、`日立造船(株)` のような表記もまとめて見つかります。
+- 見つからなければ空、同じ名前の会社が複数あれば、辞書に書いた順にすべて返します。どれかに絞るときは、住所などと合わせて判断してください。
+- 正規化のオプションを変えているときは、同じものを渡します（`AliasDictionary.Load("aliases.json", options)`）。辞書の名前と、探す名前の両方に使います。
+- 書き間違い（知らないプロパティ、`id` の重なりなど）があると `InvalidDataException` を投げます。
+- JSON スキーマは [schemas/entity-aliases.schema.json](schemas/entity-aliases.schema.json) です。
+
+別名辞書は `Normalize` の結果を変えません。辞書を直しても、保存済みの `Key` はそのまま使えます。
+社名が変わったときは、`id` をそのままにして `name` を新しい社名にし、古い社名を `aliases` に足します。合併で消えた会社を存続会社と同じに扱うかは用途によるので、扱う場合だけ `aliases` に足してください。
+
+### 辞書を CSV/TSV から作る
+
+ユーザー辞書の追加辞書と別名辞書は、Excel などで作った CSV/TSV から `ja-entity-name-dict` コマンドで作ることもできます。作った JSON は Python 版でも使えます。
 
 ```sh
 # GitHub Release の JaEntityName.DictionaryTool.<バージョン>.nupkg をダウンロードしたフォルダを指定する（.NET 8 以降）
@@ -135,10 +175,12 @@ dotnet tool install --global JaEntityName.DictionaryTool --add-source ~/nuget-lo
 
 ja-entity-name-dict template include.csv              # 見出しと記入例の入った雛形を作る
 ja-entity-name-dict check include.csv                 # 列の並びと内容を調べる
-ja-entity-name-dict convert include.csv include.json  # 調べてから、追加辞書の JSON を作る
+ja-entity-name-dict convert include.csv include.json  # 調べてから、辞書の JSON を作る
 ```
 
-列は `name`・`aliases`・`position`・`wordBoundary`・`zengin` の順です。書き方は [ツールの README](dotnet/src/JaEntityName.DictionaryTool/README.md) を見てください。
+追加辞書の列は `name`・`aliases`・`position`・`wordBoundary`・`zengin` の順です。
+別名辞書では、どのコマンドにも `--alias` を付けます。列は `id`・`name`・`aliases` の順です。
+書き方は [ツールの README](dotnet/src/JaEntityName.DictionaryTool/README.md) を見てください。
 
 `Key` には法人格を含めません。別の法人を区別したいときは `CorporateType` も合わせて比べてください（株式会社山田 と 有限会社山田 は同じ `Key` になります）。
 
@@ -149,7 +191,7 @@ Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な
 Python 3.11 以降で動きます。PyPI には公開していません。[GitHub Release](https://github.com/k14a/JaEntityName/releases) から `ja_entity_name-<バージョン>-py3-none-any.whl` をダウンロードして入れます。
 
 ```sh
-python -m pip install ./ja_entity_name-0.5.0-py3-none-any.whl
+python -m pip install ./ja_entity_name-0.6.0-py3-none-any.whl
 ```
 
 使い方は [python/README.md](python/README.md) を見てください。
@@ -165,9 +207,9 @@ result = normalize("株式会社エー・ビー・シー")
 
 ```text
 data/              両言語で共有する正規化ルールの JSON
-schemas/           法人格の辞書（ユーザー辞書を含む）の JSON スキーマ
-tests/fixtures/    両言語で共有するテストケース（cases.json）
-dotnet/            C# 版（net8.0 / net10.0）と、CSV/TSV からユーザー辞書を作るコマンド
+schemas/           法人格の辞書（ユーザー辞書を含む）と別名辞書の JSON スキーマ
+tests/fixtures/    両言語で共有するテストケース（cases.json、alias-cases.json）
+dotnet/            C# 版（net8.0 / net10.0）と、CSV/TSV からユーザー辞書と別名辞書を作るコマンド
 python/            Python 版（3.11 以降）
 ```
 
@@ -204,7 +246,7 @@ ruff check . && ruff format --check . && mypy
 - v0.3：ユーザー辞書（法人格の表記の追加と除外）
 - v0.4：Python 版
 - v0.5：CSV/TSV からユーザー辞書を作るコマンド
-- 今後の候補：別名辞書
+- v0.6：別名辞書を読み込む仕組み（データは利用者が用意する）
 
 ## ライセンス
 

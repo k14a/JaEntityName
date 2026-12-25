@@ -48,8 +48,26 @@ result = normalize("山田商店街委員会", options)
 
 片方だけでも使えます（`UserDictionary.load(exclude_path="exclude.txt")`）。文字列から読むときは `UserDictionary.parse` を使います。
 内容に誤りがあれば `UserDictionaryError`（`ValueError` の一種）を投げます。
-CSV/TSV から追加辞書を作るコマンド（.NET ツール `ja-entity-name-dict`）もあります。
 ファイルの書き方は C# 版と同じで、[リポジトリの README](https://github.com/k14a/JaEntityName#ユーザー辞書) にあります。
+
+## 別名辞書
+
+略称や旧社名など、正規化では揃わない名前から会社を探します。データはライブラリに入っていないので、必要な会社だけを用意します。
+
+```python
+from ja_entity_name import AliasDictionary
+
+# 読み込みは 1 度だけにして、使い回す
+aliases = AliasDictionary.load("aliases.json")
+aliases.find("日立造船(株)")  # (AliasEntity(id="1234567890123", name="カナデビア株式会社"),)
+```
+
+見つからなければ空のタプル、同じ名前の会社が複数あればすべて返します。`normalize` の結果は変えません。
+正規化のオプションを変えているときは、同じものを `load` に渡します。文字列から読むときは `AliasDictionary.parse` を使います。
+内容に誤りがあれば `AliasDictionaryError`（`ValueError` の一種）を投げます。
+ファイルの書き方は[リポジトリの README](https://github.com/k14a/JaEntityName#別名辞書) にあります。
+
+ユーザー辞書と別名辞書は、CSV/TSV から作るコマンド（.NET ツール `ja-entity-name-dict`）もあります。
 
 ## C# 版との違い
 

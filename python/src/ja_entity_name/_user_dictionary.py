@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import json
 import os
-from pathlib import Path
-from typing import Any, NoReturn
+from typing import Any
 
 from ja_entity_name._corporate_types import (
     CorporateTypeDictionary,
@@ -13,6 +11,7 @@ from ja_entity_name._corporate_types import (
     built_in_corporate_types,
     zengin_notations,
 )
+from ja_entity_name._dictionary_json import DictionaryJsonReader, read_file
 from ja_entity_name._symbol_rules import symbol_rules
 from ja_entity_name._text import ascii_lower, nfkc_without_whitespace
 from ja_entity_name._variant_chars import variant_chars
@@ -49,8 +48,8 @@ class UserDictionary:
         内容に誤りがあれば UserDictionaryError を投げる。
         """
         return cls._create(
-            None if include_path is None else _read_file(include_path),
-            None if exclude_path is None else _read_file(exclude_path),
+            None if include_path is None else read_file(include_path, UserDictionaryError),
+            None if exclude_path is None else read_file(exclude_path, UserDictionaryError),
             "include" if include_path is None else os.fspath(include_path),
             "exclude" if exclude_path is None else os.fspath(exclude_path),
         )
@@ -75,13 +74,6 @@ class UserDictionary:
             dictionary = dictionary.override(_IncludeReader(include_source, dictionary).read(include_json))
 
         return cls(dictionary)
-
-
-def _read_file(path: str | os.PathLike[str]) -> str:
-    try:
-        return Path(path).read_bytes().decode("utf-8-sig")
-    except UnicodeDecodeError as e:
-        raise UserDictionaryError(f"{os.fspath(path)}: UTF-8 で保存してください。") from e
 
 
 def _normalize_notation(notation: str) -> str:
@@ -109,42 +101,17 @@ def _exclude(dictionary: CorporateTypeDictionary, text: str, source: str) -> Cor
     return dictionary.without(notations)
 
 
-class _JsonObject(list[tuple[str, Any]]):
-    """JSON のオブジェクト。C# 版と同じく、同じ名前のプロパティが 2 つあればどちらも読む。"""
-
-
-class _IncludeReader:
+class _IncludeReader(DictionaryJsonReader):
     """追加辞書の JSON を読む。綴り間違いに気づけるよう、知らないプロパティは誤りとする。"""
 
     def __init__(self, source: str, dictionary: CorporateTypeDictionary) -> None:
-        self._source = source
+        super().__init__(source, UserDictionaryError)
         self._dictionary = dictionary
         # 正規化した表記（ASCII の英字は小文字） → 足す表記
         self._entries: dict[str, CorporateTypeEntry] = {}
 
     def read(self, text: str) -> list[CorporateTypeEntry]:
-        try:
-            root = json.loads(text, object_pairs_hook=_JsonObject, parse_constant=_reject_constant)
-        except (ValueError, RecursionError) as e:
-            raise UserDictionaryError(f"{self._source}: JSON として読めません。{e}") from e
-
-        types = None
-        for key, value in self._object(root, "全体"):
-            match key:
-                case "types":
-                    types = self._array(value, "types")
-                case "version":
-                    if type(value) is not int or value != 1:
-                        self._fail("version は 1 にしてください。")
-                case "$schema" | "description" | "semantics":
-                    pass
-                case _:
-                    self._fail(f"知らないプロパティ '{key}' があります。")
-
-        if types is None:
-            self._fail("types がありません。")
-
-        for index, value in enumerate(types):
+        for index, value in enumerate(self._root_array(text, "types", ignored=("semantics",))):
             self._read_type(value, f"types[{index}]")
 
         return list(self._entries.values())
@@ -200,26 +167,3 @@ class _IncludeReader:
 
     def _normalize(self, notation: str, where: str) -> str:
         return _normalize_notation(notation) or self._fail(f"{where} に空の値があります。")
-
-    def _object(self, value: Any, where: str) -> _JsonObject:
-        return value if isinstance(value, _JsonObject) else self._fail(f"{where} はオブジェクトにしてください。")
-
-    def _array(self, value: Any, where: str) -> list[Any]:
-        if isinstance(value, list) and not isinstance(value, _JsonObject):
-            return value
-
-        self._fail(f"{where} は配列にしてください。")
-
-    def _string(self, value: Any, where: str) -> str:
-        return value if isinstance(value, str) else self._fail(f"{where} は文字列にしてください。")
-
-    def _strings(self, value: Any, where: str) -> list[str]:
-        return [self._string(item, where) for item in self._array(value, where)]
-
-    def _fail(self, message: str) -> NoReturn:
-        raise UserDictionaryError(f"{self._source}: {message}")
-
-
-def _reject_constant(value: str) -> NoReturn:
-    # json は既定で NaN や Infinity を受け付けるが、JSON の書式にはない
-    raise ValueError(f"{value} は使えません。")

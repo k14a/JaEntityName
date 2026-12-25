@@ -5,6 +5,16 @@
 
 ## [未リリース]
 
+## [0.6.0] - 2026-12-25
+
+比較用キーの値は v0.5.0 と同じ。
+
+### 追加
+
+- 別名辞書（C# 版は `AliasDictionary`、Python 版も同じ名前）：利用者が用意した JSON から、略称や旧社名で会社を探す。データは同梱しない。`Key` など正規化の結果は変えない
+- 別名辞書の JSON スキーマ `schemas/entity-aliases.schema.json`（パッケージにも同梱）
+- `ja-entity-name-dict` に `--alias` を追加。別名辞書を CSV/TSV から作れる
+
 ## [0.5.0] - 2026-12-25
 
 ライブラリの動作は、C# 版・Python 版とも v0.4.0 と同じ。
@@ -64,7 +74,8 @@ C# 版の動作は v0.3.0 と同じ。
 - 異体字の統一（`髙`→`高` など）
 - Python 版
 
-[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.5.0...HEAD
+[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/k14a/JaEntityName/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/k14a/JaEntityName/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/k14a/JaEntityName/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/k14a/JaEntityName/compare/v0.2.0...v0.3.0

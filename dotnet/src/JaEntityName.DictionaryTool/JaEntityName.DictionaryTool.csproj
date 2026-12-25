@@ -11,7 +11,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>ja-entity-name-dict</ToolCommandName>
     <PackageId>JaEntityName.DictionaryTool</PackageId>
-    <Description>JaEntityName のユーザー辞書（追加辞書の JSON）を CSV/TSV から作るコマンド</Description>
+    <Description>JaEntityName のユーザー辞書と別名辞書（JSON）を CSV/TSV から作るコマンド</Description>
     <PackageTags>japanese;company-name;normalization;dictionary</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
