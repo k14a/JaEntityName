@@ -17,7 +17,7 @@ NuGet.org には公開していません。[GitHub Release](https://github.com/k
 
 ```sh
 dotnet nuget add source ~/nuget-local --name local
-dotnet add package JaEntityName --version 0.5.0
+dotnet add package JaEntityName --version 0.6.0
 ```
 
 対象は .NET 8 と .NET 10 です。
@@ -191,7 +191,7 @@ Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な
 Python 3.11 以降で動きます。PyPI には公開していません。[GitHub Release](https://github.com/k14a/JaEntityName/releases) から `ja_entity_name-<バージョン>-py3-none-any.whl` をダウンロードして入れます。
 
 ```sh
-python -m pip install ./ja_entity_name-0.5.0-py3-none-any.whl
+python -m pip install ./ja_entity_name-0.6.0-py3-none-any.whl
 ```
 
 使い方は [python/README.md](python/README.md) を見てください。
