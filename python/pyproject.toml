@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ja-entity-name"
-version = "0.4.0"
+version = "0.5.0"
 description = "日本の企業名・法人名を照合や名寄せのための比較用キーに正規化するライブラリ"
 readme = "README.md"
 requires-python = ">=3.11"
