@@ -20,7 +20,7 @@ dotnet nuget add source ~/nuget-local --name local
 dotnet add package JaEntityName --version 0.6.0
 ```
 
-対象は .NET 8 と .NET 10 です。
+対象は .NET 10 以降です（v0.6.0 までは .NET 8 にも対応）。
 
 ## 使い方（C#）
 
@@ -170,7 +170,7 @@ var found = aliases.Find("日立造船(株)");
 ユーザー辞書の追加辞書と別名辞書は、Excel などで作った CSV/TSV から `ja-entity-name-dict` コマンドで作ることもできます。作った JSON は Python 版でも使えます。
 
 ```sh
-# GitHub Release の JaEntityName.DictionaryTool.<バージョン>.nupkg をダウンロードしたフォルダを指定する（.NET 8 以降）
+# GitHub Release の JaEntityName.DictionaryTool.<バージョン>.nupkg をダウンロードしたフォルダを指定する（.NET 10 以降）
 dotnet tool install --global JaEntityName.DictionaryTool --add-source ~/nuget-local
 
 ja-entity-name-dict template include.csv              # 見出しと記入例の入った雛形を作る
@@ -209,7 +209,7 @@ result = normalize("株式会社エー・ビー・シー")
 data/              両言語で共有する正規化ルールの JSON
 schemas/           法人格の辞書（ユーザー辞書を含む）と別名辞書の JSON スキーマ
 tests/fixtures/    両言語で共有するテストケース（cases.json、alias-cases.json）
-dotnet/            C# 版（net8.0 / net10.0）と、CSV/TSV からユーザー辞書と別名辞書を作るコマンド
+dotnet/            C# 版（net10.0）と、CSV/TSV からユーザー辞書と別名辞書を作るコマンド
 python/            Python 版（3.11 以降）
 ```
 
@@ -224,7 +224,12 @@ dotnet build dotnet/JaEntityName.slnx
 dotnet test --solution dotnet/JaEntityName.slnx
 ```
 
-テストは net8.0 と net10.0 の両方で走ります（ローカルでは .NET 8 ランタイムも必要です）。
+CI では、同じビルドを .NET 11 ランタイムでもテストします。手元で試すときは、.NET 11 ランタイムを入れて次のように動かします。
+
+```sh
+dotnet build dotnet/JaEntityName.slnx --configuration Release
+dotnet --roll-forward LatestMajor dotnet/tests/JaEntityName.Tests/bin/Release/net10.0/JaEntityName.Tests.dll
+```
 
 Python 版は `python/` で次のように動かします（仮想環境の中で、pip 25.1 以降）。`data/` を直すと両方の版に効くので、両方のテストを走らせてください。
 

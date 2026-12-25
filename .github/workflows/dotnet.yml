@@ -20,9 +20,10 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
+          # ビルドは .NET 10 SDK（global.json で固定）。11.0.x はテストを走らせるためのランタイム
           dotnet-version: |
-            8.0.x
             10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore dotnet/JaEntityName.slnx
@@ -30,5 +31,12 @@ jobs:
       - name: Build
         run: dotnet build dotnet/JaEntityName.slnx --configuration Release --no-restore
 
-      - name: Test (net8.0 / net10.0)
+      - name: Test (.NET 10)
         run: dotnet test --solution dotnet/JaEntityName.slnx --configuration Release --no-build
+
+      # .NET 10 向けにビルドしたものを、そのまま .NET 11 ランタイムで動かす。
+      # .NET 11 がないと .NET 10 で動いて通ってしまうので、先に確かめる
+      - name: Test (.NET 11)
+        run: |
+          dotnet --list-runtimes | grep -F 'Microsoft.NETCore.App 11.'
+          dotnet --roll-forward LatestMajor dotnet/tests/JaEntityName.Tests/bin/Release/net10.0/JaEntityName.Tests.dll

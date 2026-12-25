@@ -40,7 +40,7 @@ var found = aliases.Find("日立造船(株)"); // 見つかった会社の Id �
 
 ## 動作環境
 
-- .NET 8 / .NET 10
+- .NET 10 以降
 - Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な環境では `PlatformNotSupportedException` を投げます。
 
 ## ライセンス
