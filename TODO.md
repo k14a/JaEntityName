@@ -17,9 +17,9 @@
 
 ### 対応内容
 
-- [ ] C# 版と Python 版に別名辞書を追加する（PR レビュー待ち）
+- [ ] C# 版と Python 版に別名辞書を追加する（PR #33、レビュー待ち）
   - スキーマは `schemas/entity-aliases.schema.json`、共通テストは `tests/fixtures/alias-cases.json`
-- [ ] `ja-entity-name-dict` に `--alias` を追加する（同じ PR）
+- [ ] `ja-entity-name-dict` に `--alias` を追加する（PR #33、レビュー待ち）
 - [ ] v0.6.0 をリリースする（バージョンと CHANGELOG を更新）
 
 ## 今後の候補（未着手・やるかは未定）
