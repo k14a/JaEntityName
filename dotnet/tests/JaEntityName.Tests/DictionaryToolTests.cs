@@ -52,7 +52,7 @@ public sealed class DictionaryToolTests : IDisposable {
 
         Assert.Equal(Encoding.UTF8.Preamble.ToArray(), File.ReadAllBytes(path)[..3]);
         var text = File.ReadAllText(path);
-        Assert.StartsWith(string.Join(delimiter, DictionaryTable.Columns) + "\r\n", text, StringComparison.Ordinal);
+        Assert.StartsWith(string.Join(delimiter, CorporateTypeTable.Instance.Columns) + "\r\n", text, StringComparison.Ordinal);
 
         // 記入する前は、足す行がない
         var (exitCode, _, error) = Run("check", path);
@@ -60,7 +60,7 @@ public sealed class DictionaryToolTests : IDisposable {
         Assert.Contains("辞書に足す行がありません", error, StringComparison.Ordinal);
 
         // 記入例は、# を消せばそのまま使える
-        var (types, errors) = DictionaryTable.Read(text.Replace("\n#", "\n", StringComparison.Ordinal).Replace("\n ", "\n# ", StringComparison.Ordinal), delimiter);
+        var (types, errors) = CorporateTypeTable.Instance.Read(text.Replace("\n#", "\n", StringComparison.Ordinal).Replace("\n ", "\n# ", StringComparison.Ordinal), delimiter);
         Assert.Empty(errors);
         Assert.Equal(5, types.Count);
     }
@@ -81,7 +81,7 @@ public sealed class DictionaryToolTests : IDisposable {
 
     [Fact]
     public void Read_ReportsAllErrorsWithLineNumbers() {
-        var (_, errors) = DictionaryTable.Read(
+        var (_, errors) = CorporateTypeTable.Instance.Read(
             Header
             + "委員会,\"複数行の\r\nセル\",suffix,,\r\n" // 2〜3 行目
             + "協会,(協)\n" // 4
@@ -109,12 +109,12 @@ public sealed class DictionaryToolTests : IDisposable {
     [InlineData("委員会,\"(委),suffix,,\n", "2 行目: 引用符 \" が閉じていません。")]
     [InlineData("委員会,\"(委)\"x,suffix,,\n", "2 行目: 引用符 \" で閉じたセルの後に文字があります。")]
     public void Read_BrokenQuotes_AreReported(string row, string expected) {
-        Assert.Equal([expected], DictionaryTable.Read(Header + row, ',').Errors);
+        Assert.Equal([expected], CorporateTypeTable.Instance.Read(Header + row, ',').Errors);
     }
 
     [Fact]
     public void Read_IgnoresEmptyCellsAndRowsAddedBySpreadsheets() {
-        var (types, errors) = DictionaryTable.Read("name,aliases,position,wordBoundary,zengin,,\n委員会,\"a \"\"b\"\"\",,,,,\n,,,,,,\n協会,,,,", ',');
+        var (types, errors) = CorporateTypeTable.Instance.Read("name,aliases,position,wordBoundary,zengin,,\n委員会,\"a \"\"b\"\"\",,,,,\n,,,,,,\n協会,,,,", ',');
 
         Assert.Empty(errors);
         Assert.Equal(["委員会", "協会"], types.Select(t => t.Name));
@@ -171,5 +171,63 @@ public sealed class DictionaryToolTests : IDisposable {
 
         Assert.Equal(Cli.UsageError, exitCode);
         Assert.NotEmpty(error);
+    }
+
+    [Fact]
+    public void Alias_Convert_CreatesJsonThatLibraryCanLoad() {
+        var csv = this.WriteFile("in.csv", "id,name,aliases\n1234567890123,カナデビア株式会社,\"日立造船｜Kanadevia Co.,Ltd.\"\n,青葉銀行,\n");
+        var json = this.PathOf("out.json");
+        Assert.Equal(Cli.Success, Run("convert", csv, json, "--alias").ExitCode);
+
+        var dictionary = AliasDictionary.Load(json);
+        Assert.Equal([new AliasEntity("1234567890123", "カナデビア株式会社")], dictionary.Find("日立造船(株)"));
+        Assert.Equal([new AliasEntity("1234567890123", "カナデビア株式会社")], dictionary.Find("KanadeviaCo.,Ltd."));
+        Assert.Equal([new AliasEntity(null, "青葉銀行")], dictionary.Find("青葉銀行"));
+    }
+
+    [Theory]
+    [InlineData("t.csv", ',')]
+    [InlineData("t.tsv", '\t')]
+    public void Alias_Template_ExamplesBecomeValid(string name, char delimiter) {
+        var path = this.PathOf(name);
+        Assert.Equal(Cli.Success, Run("template", path, "--alias").ExitCode);
+
+        var text = File.ReadAllText(path);
+        Assert.StartsWith(string.Join(delimiter, "id", "name", "aliases") + "\r\n", text, StringComparison.Ordinal);
+        var (rows, errors) = AliasTable.Instance.Read(text.Replace("\n#", "\n", StringComparison.Ordinal).Replace("\n ", "\n# ", StringComparison.Ordinal), delimiter);
+        Assert.Empty(errors);
+        Assert.Equal(["1234567890123", "A-001", null], rows.Select(r => r.Id));
+    }
+
+    [Fact]
+    public void Alias_Read_ReportsAllErrorsWithLineNumbers() {
+        var (_, errors) = AliasTable.Instance.Read(
+            "id,name,aliases\n"
+            + "1,青葉,\n" // 2
+            + "1,若葉,\n" // 3
+            + "1.23457E+12,紅葉,\n" // 4
+            + ",双葉,・\n" // 5
+            + ",双葉,\n" // 6
+            + "2,,\n", // 7
+            ',');
+
+        Assert.Equal(
+            [
+                "3 行目: id '1' は、2 行目にもあります。1 行にまとめてください。",
+                "4 行目: id が '1.23457E+12' になっています。表計算ソフトで列の書式を「文字列」にしてから、番号を入れ直してください。",
+                "5 行目: aliases の '・' は、比較用キーが空になるので使えません。",
+                "6 行目: name '双葉' は、5 行目にもあります。1 行にまとめるか、id で区別してください。",
+                "7 行目: name が空です。",
+            ],
+            errors);
+    }
+
+    [Fact]
+    public void WrongKindOfTable_SuggestsOption() {
+        var alias = this.WriteFile("alias.csv", "id,name,aliases\n1,青葉,\n");
+        var types = this.WriteFile("types.csv", Header + "委員会,,suffix,,\n");
+
+        Assert.Contains("--alias を付けて", Run("check", alias).Error, StringComparison.Ordinal);
+        Assert.Contains("--alias を外して", Run("check", types, "--alias").Error, StringComparison.Ordinal);
     }
 }

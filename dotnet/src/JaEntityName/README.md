@@ -29,6 +29,13 @@ v0.3 からは、ユーザー辞書（`EntityNameOptions.UserDictionary`）で�
 var options = new EntityNameOptions { UserDictionary = UserDictionary.Load("include.json", "exclude.txt") };
 ```
 
+別名辞書（`AliasDictionary`）を用意すると、略称や旧社名から会社を探せます。データはライブラリに入っていません。
+
+```csharp
+var aliases = AliasDictionary.Load("aliases.json");
+var found = aliases.Find("日立造船(株)"); // 見つかった会社の Id と Name
+```
+
 詳しくは [リポジトリの README](https://github.com/k14a/JaEntityName#readme) を見てください。
 
 ## 動作環境

@@ -49,7 +49,7 @@ internal static class SharedCases {
         return result;
     }
 
-    private static EntityNameOptions ParseOptions(JsonElement options) {
+    internal static EntityNameOptions ParseOptions(JsonElement options) {
         var result = EntityNameOptions.Default;
         foreach (var prop in options.EnumerateObject()) {
             result = prop.Name switch {
