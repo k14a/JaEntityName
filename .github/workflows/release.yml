@@ -1,15 +1,24 @@
 name: release
 
-# main に v<バージョン> のタグを push すると、テストとパックを行い、C# 版（.nupkg と .snupkg）、辞書ツール（.nupkg）、 Python 版（wheel と sdist）を添付した GitHub Release を作る
+# main に v<バージョン> のタグを push すると、テストとパックを行い、C# 版と辞書ツールを nuget.org に公開し、
+# C# 版（.nupkg と .snupkg）、辞書ツール（.nupkg）、Python 版（wheel と sdist）を添付した GitHub Release を作る。
+# Python 版は PyPI には公開しない。
+# 認証は Trusted Publishing（GitHub の OIDC トークンを短時間だけ有効な API キーに交換する）を使うため、API キーは保存しない。
+# 事前準備:
+#   - nuget.org の Trusted Publishing に、所有者 k14a.net（Organization）・リポジトリ k14a/JaEntityName・
+#     ワークフロー release.yml・環境 nuget を登録する
+#   - GitHub のリポジトリに環境 nuget を作り、変数 NUGET_USER に、k14a.net のメンバーである個人の
+#     nuget.org ユーザー名（プロフィール名。Organization 名やメールアドレスではない）を設定する
 on:
   push:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  # nuget.org に公開した版は取り消せないため、確認とパックはすべて公開する前に済ませる
+  build:
     runs-on: ubuntu-latest
     env:
       DOTNET_NOLOGO: true
@@ -37,7 +46,6 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match Version $version in dotnet/src/Directory.Build.props"
             exit 1
           fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
 
           # Python はプレリリースの書き方が違う（0.5.0-rc.1 と 0.5.0rc1）ので、同じ版を指すかで比べる
           python -m pip install build packaging pytest
@@ -85,11 +93,64 @@ jobs:
           python -m pip install ../artifacts/*.whl
           python -m pytest
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      id-token: write   # Trusted Publishing で OIDC トークンを取得するために必要
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: artifacts/
+
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      # 同じフォルダにある .snupkg（シンボル）も一緒に公開される。
+      # 途中で失敗したときに再実行できるよう、公開済みのものは飛ばす
+      - name: Push to nuget.org
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # GitHub Release を作るために必要
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: artifacts/
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg artifacts/*.whl artifacts/*.tar.gz \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
             --title "$GITHUB_REF_NAME" \
-            --notes "変更点は [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md) を見てください。" \
-            $([[ "$VERSION" == *-* ]] && echo --prerelease)
+            --notes "変更点は [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md) を見てください。C# 版は [nuget.org](https://www.nuget.org/packages/JaEntityName) から入れられます。" \
+            $([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease)

@@ -10,17 +10,13 @@
 
 ## インストール（C#）
 
-NuGet.org には公開していません。[GitHub Release](https://github.com/k14a/JaEntityName/releases) に添付した `JaEntityName.<バージョン>.nupkg` を使います。
-
-1. Release から `.nupkg`（デバッグ用に `.snupkg` も）をダウンロードし、手元のフォルダ（例：`~/nuget-local`）に置く
-2. 使う側のプロジェクトで、そのフォルダをパッケージソースに加えて参照する
+[nuget.org](https://www.nuget.org/packages/JaEntityName) から入れます。
 
 ```sh
-dotnet nuget add source ~/nuget-local --name local
-dotnet add package JaEntityName --version 0.6.0
+dotnet add package JaEntityName
 ```
 
-対象は .NET 10 以降です（v0.6.0 までは .NET 8 にも対応）。
+対象は .NET 10 以降です。v0.6.0 までの版（.NET 8 にも対応）は nuget.org にはなく、[GitHub Release](https://github.com/k14a/JaEntityName/releases) にだけあります。
 
 ## 使い方（C#）
 
@@ -170,8 +166,8 @@ var found = aliases.Find("日立造船(株)");
 ユーザー辞書の追加辞書と別名辞書は、Excel などで作った CSV/TSV から `ja-entity-name-dict` コマンドで作ることもできます。作った JSON は Python 版でも使えます。
 
 ```sh
-# GitHub Release の JaEntityName.DictionaryTool.<バージョン>.nupkg をダウンロードしたフォルダを指定する（.NET 10 以降）
-dotnet tool install --global JaEntityName.DictionaryTool --add-source ~/nuget-local
+# .NET 10 以降が必要
+dotnet tool install --global JaEntityName.DictionaryTool
 
 ja-entity-name-dict template include.csv              # 見出しと記入例の入った雛形を作る
 ja-entity-name-dict check include.csv                 # 列の並びと内容を調べる
@@ -191,7 +187,7 @@ Unicode 正規化に ICU を使うため、`InvariantGlobalization` が有効な
 Python 3.11 以降で動きます。PyPI には公開していません。[GitHub Release](https://github.com/k14a/JaEntityName/releases) から `ja_entity_name-<バージョン>-py3-none-any.whl` をダウンロードして入れます。
 
 ```sh
-python -m pip install ./ja_entity_name-0.6.0-py3-none-any.whl
+python -m pip install ./ja_entity_name-0.7.0-py3-none-any.whl
 ```
 
 使い方は [python/README.md](python/README.md) を見てください。
@@ -244,7 +240,10 @@ ruff check . && ruff format --check . && mypy
 
 1. `dotnet/src/Directory.Build.props` の `Version`、`python/pyproject.toml` の `version`、`CHANGELOG.md` を更新し（両方の版を同じ番号にする）、develop から main にマージする
 2. main に `v<バージョン>` のタグ（例：`v0.1.0`）を付けて push する
-3. GitHub Actions（`.github/workflows/release.yml`）がテストとパックを行い、`.nupkg`（ライブラリと辞書ツール）・`.snupkg`・`.whl`・`.tar.gz` を添付した Release を作る。タグとどちらかの版のバージョンが違うと失敗する
+3. GitHub Actions（`.github/workflows/release.yml`）がテストとパックを行い、ライブラリと辞書ツールを nuget.org に公開してから、`.nupkg`・`.snupkg`・`.whl`・`.tar.gz` を添付した Release を作る。タグとどちらかの版のバージョンが違うときや、タグが main にないときは、公開する前に失敗する
+
+nuget.org に公開した版は削除できません（一覧から隠せるだけです）。同じ番号で中身を差し替えることもできません。
+公開には [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing) を使います。必要な設定は `release.yml` の先頭に書いてあります。
 
 ## ロードマップ
 
@@ -254,6 +253,7 @@ ruff check . && ruff format --check . && mypy
 - v0.4：Python 版
 - v0.5：CSV/TSV からユーザー辞書を作るコマンド
 - v0.6：別名辞書を読み込む仕組み（データは利用者が用意する）
+- v0.7：nuget.org での公開（C# 版）
 
 ## ライセンス
 
