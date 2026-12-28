@@ -43,6 +43,24 @@
   - `ja-entity-name-dict` の `RollForward=Major` は設定済みだったので、そのまま残した
 - [ ] develop を main にマージする
 
+## TODO: v0.7（nuget.org に公開する）（2026-12-28）
+
+### 背景
+
+- 次のリリースから、C# 版を nuget.org で配布する（2026-12-28 k14a 決定）。
+
+### 方針
+
+- JaAddress と同じ形にする。GitHub Actions から Trusted Publishing で公開し、API キーは保存しない。
+- ライブラリと一緒に、辞書ツール `JaEntityName.DictionaryTool` も公開する。Python 版は GitHub Release への添付だけのままにする。
+- 公開した版は削除できないので、テストとバージョンの確認がすべて通ってから公開する。
+
+### 対応内容
+
+- [ ] `release.yml` に nuget.org への公開を足し、バージョンを 0.7.0 にする
+- [ ] nuget.org に Trusted Publishing のポリシーを、GitHub に環境 `nuget` と変数 `NUGET_USER` を登録する
+- [ ] develop を main にマージし、`v0.7.0` のタグを push する
+
 ## 今後の候補（未着手・やるかは未定）
 
-- NuGet・PyPI へ公開する。今は GitHub Release への添付だけ
+- PyPI へ公開する。今は GitHub Release への添付だけ

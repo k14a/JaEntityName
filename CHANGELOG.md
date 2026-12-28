@@ -5,7 +5,13 @@
 
 ## [未リリース]
 
+## [0.7.0] - 2026-12-29
+
 比較用キーの値は v0.6.0 と同じ。
+
+### 追加
+
+- C# 版 `JaEntityName` と辞書ツール `JaEntityName.DictionaryTool` を nuget.org で公開する。`dotnet add package JaEntityName` と `dotnet tool install --global JaEntityName.DictionaryTool` で入れられる。v0.6.0 以前の版は nuget.org にはない
 
 ### 削除
 
@@ -80,7 +86,8 @@ C# 版の動作は v0.3.0 と同じ。
 - 異体字の統一（`髙`→`高` など）
 - Python 版
 
-[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.6.0...HEAD
+[未リリース]: https://github.com/k14a/JaEntityName/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/k14a/JaEntityName/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/k14a/JaEntityName/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/k14a/JaEntityName/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/k14a/JaEntityName/compare/v0.3.0...v0.4.0
