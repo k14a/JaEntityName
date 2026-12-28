@@ -5,10 +5,10 @@
 
 ## インストール
 
-.NET 10 以降が必要です。[GitHub Release](https://github.com/k14a/JaEntityName/releases) から `JaEntityName.DictionaryTool.<バージョン>.nupkg` をダウンロードし、そのフォルダを指定して入れます。
+.NET 10 以降が必要です。
 
 ```sh
-dotnet tool install --global JaEntityName.DictionaryTool --add-source <ダウンロードしたフォルダ>
+dotnet tool install --global JaEntityName.DictionaryTool
 ```
 
 ## 使い方
